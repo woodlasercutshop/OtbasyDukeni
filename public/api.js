@@ -48,7 +48,6 @@ const OD = (() => {
     remove: (tbl, id) => rest("DELETE", tbl, undefined, "?id=eq." + id),
     upsert: (tbl, row, conflict) => call("POST", "/rest/v1/" + tbl + "?on_conflict=" + conflict, row, { Prefer: "resolution=merge-duplicates,return=representation" }),
     order: (items, address) => call("POST", "/rest/v1/rpc/create_order", { p_items: items, p_address: address }),
-    ai: (image, prompt) => call("POST", "/functions/v1/ai-product", { image, prompt }),
     async upload(file) {
       const path = Date.now() + "-" + Math.random().toString(36).slice(2) + ".jpg";
       const r = await fx("/storage/v1/object/photos/" + path, "POST", file, { "Content-Type": file.type || "image/jpeg" }, true);

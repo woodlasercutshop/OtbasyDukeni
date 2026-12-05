@@ -134,8 +134,8 @@ return `<h2>⚙ ${t('Кабинет|Кабинет')}</h2><div class="chips">${t
 function stat(id,s){db.orders.find(o=>o.id==id).status=s;if(SRV())OD.edit('orders',id,{status:s}).catch(syncErr);else sav()}
 function addPm(){const x=$('#pt').value.trim();if(!x)return;if(SRV())return srvPm(x);db.promos.unshift({id:Date.now(),kind:$('#pk').value,t:x,x:$('#px').value,img:IMG});IMG='';sav();render()}
 async function chPw(){const v=$('#np').value;if(v.length<6)return toast(t('Слишком короткий|Тым қысқа'));if(SRV()){try{await OD.setPassword(v);toast('✓')}catch(e){syncErr(e)}return}db.pw[sess.role]=await hash(v);sav();toast('✓')}
-function pfV(){const p=db.p.find(x=>x.id==S.a)||{c:'food',q:0,r:0};IMG=p.img||'';AIR=p.mk||null;const f=(l,i,v,ty='text')=>`<label>${l}</label><input id="${i}" type="${ty}" value="${E(v??'')}">`;
-return `<h2>${S.a?t('Редактировать|Өңдеу'):t('Новый товар|Жаңа тауар')}</h2><label>${t('Категория|Санат')}</label><select id="fc">${CATS.map(c=>`<option value="${c.id}" ${c.id==p.c?'selected':''}>${t(c.n)}</option>`).join('')}</select>${f(t('Название (рус.)|Атауы (орысша)'),'fn',p.n)}${f(t('Название (қаз.)|Атауы (қазақша)'),'fk',p.k)}${f(t('Цена, ₸|Бағасы, ₸'),'fp',p.p,'number')}${f(t('Старая цена для скидки, ₸|Жеңілдік үшін ескі баға, ₸'),'fo',p.op,'number')}${f(t('Количество на складе|Қоймадағы саны'),'fq',p.q,'number')}${f(t('Рейтинг 0–5|Рейтинг 0–5'),'fr',p.r,'number')}<label>${t('Описание|Сипаттама')}</label><textarea id="fd">${E(p.d)}</textarea><label>${t('Характеристики (по строке)|Сипаттамалар (жол-жолымен)')}</label><textarea id="fs">${E(p.sp)}</textarea><label>${t('Фото|Фото')}</label><div class="row" style="margin-top:8px"><label class="bt g" style="flex:1;text-align:center;margin:0;color:var(--tx)">📷 ${t('Сфотографировать|Суретке түсіру')}<input type="file" accept="image/*" capture="environment" hidden onchange="pick(this,setImg)"></label><label class="bt g" style="flex:1;text-align:center;margin:0;color:var(--tx)">🖼 ${t('Из галереи|Галереядан')}<input type="file" accept="image/*" hidden onchange="pick(this,setImg)"></label></div><div id="pv">${IMG?`<img src="${E(IMG)}" style="width:100%;max-height:200px;object-fit:cover;border-radius:12px;margin-top:8px">`:''}</div><button class="bt g w" id="aib" onclick="aiFill()">✨ ${t('Подобрать с ИИ по фото|Фото бойынша ЖИ таңдасын')}</button><p class="mu" id="aih"></p><label><input type="checkbox" id="ff" style="width:auto" ${p.f?'checked':''}> ${t('Показать в «К празднику»|«Мерекеге» бөлімінде көрсету')}</label><label><input type="checkbox" id="fw" style="width:auto" ${p.nw?'checked':''}> ${t('Новинка|Жаңа')}</label><button class="bt w" onclick="saveP(${p.id||0})">${t('Сохранить|Сақтау')}</button><button class="bt g w" onclick="go('cab')">${t('Отмена|Болдырмау')}</button>`}
+function pfV(){const p=db.p.find(x=>x.id==S.a)||{c:'food',q:0,r:0};IMG=p.img||'';IMG0=IMG;AIR=p.mk||null;const f=(l,i,v,ty='text')=>`<label>${l}</label><input id="${i}" type="${ty}" value="${E(v??'')}">`;
+return `<h2>${S.a?t('Редактировать|Өңдеу'):t('Новый товар|Жаңа тауар')}</h2><label>${t('Категория|Санат')}</label><select id="fc">${CATS.map(c=>`<option value="${c.id}" ${c.id==p.c?'selected':''}>${t(c.n)}</option>`).join('')}</select>${f(t('Название (рус.)|Атауы (орысша)'),'fn',p.n)}${f(t('Название (қаз.)|Атауы (қазақша)'),'fk',p.k)}${f(t('Цена, ₸|Бағасы, ₸'),'fp',p.p,'number')}${f(t('Старая цена для скидки, ₸|Жеңілдік үшін ескі баға, ₸'),'fo',p.op,'number')}${f(t('Количество на складе|Қоймадағы саны'),'fq',p.q,'number')}${f(t('Рейтинг 0–5|Рейтинг 0–5'),'fr',p.r,'number')}<label>${t('Описание|Сипаттама')}</label><textarea id="fd">${E(p.d)}</textarea><label>${t('Характеристики (по строке)|Сипаттамалар (жол-жолымен)')}</label><textarea id="fs">${E(p.sp)}</textarea><label>${t('Фото|Фото')}</label><div class="row" style="margin-top:8px"><label class="bt g" style="flex:1;text-align:center;margin:0;color:var(--tx)">📷 ${t('Сфотографировать|Суретке түсіру')}<input type="file" accept="image/*" capture="environment" hidden onchange="pick(this,setImg)"></label><label class="bt g" style="flex:1;text-align:center;margin:0;color:var(--tx)">🖼 ${t('Из галереи|Галереядан')}<input type="file" accept="image/*" hidden onchange="pick(this,setImg)"></label></div><div id="pv">${IMG?`<img src="${E(IMG)}" style="width:100%;max-height:200px;object-fit:cover;border-radius:12px;margin-top:8px">`:''}</div><div class="box"><b>🤖 ${t('Бот: поиск по снимку|Бот: сурет бойынша іздеу')}</b><input id="bq" placeholder="${t('Название или штрихкод (если пусто, бот прочитает снимок)|Атауы немесе штрихкод (бос болса, бот суретті оқиды)')}"><div class="row"><button class="bt g s" onclick="botRun()">🔍 ${t('Найти|Табу')}</button><button class="bt g s" id="bc" onclick="cutBg()">✂ ${t('Убрать фон|Фонды алу')}</button><button class="bt g s" onclick="uncut()">↩ ${t('Оригинал|Түпнұсқа')}</button></div><div id="bl"></div><p class="mu" id="aih"></p><div class="row"><button class="bt g s" onclick="openQ('k')">Kaspi</button><button class="bt g s" onclick="openQ('g')">Google</button></div></div><label><input type="checkbox" id="ff" style="width:auto" ${p.f?'checked':''}> ${t('Показать в «К празднику»|«Мерекеге» бөлімінде көрсету')}</label><label><input type="checkbox" id="fw" style="width:auto" ${p.nw?'checked':''}> ${t('Новинка|Жаңа')}</label><button class="bt w" onclick="saveP(${p.id||0})">${t('Сохранить|Сақтау')}</button><button class="bt g w" onclick="go('cab')">${t('Отмена|Болдырмау')}</button>`}
 const fp=r=>({id:r.id,c:r.category,n:r.name,k:r.name_kk,d:r.description,sp:r.specs,p:+r.price,op:+r.old_price||0,nw:r.is_new,q:r.stock,r:+r.rating,img:r.photo_url,f:r.festival,e:r.emoji,cr:r.photo_credit,mk:r.market_lo&&r.market_hi?[+r.market_lo,+r.market_hi]:null});
 const rP=o=>({category:o.c,name:o.n,name_kk:o.k||null,description:o.d,specs:o.sp,price:o.p,old_price:o.op||null,is_new:!!o.nw,stock:o.q,rating:o.r||0,photo_url:o.img||null,festival:!!o.f,emoji:o.e||null,photo_credit:o.cr||null,market_lo:o.mk?o.mk[0]:null,market_hi:o.mk?o.mk[1]:null});
 function syncErr(e,q){console.error(e);if(q===true)return;let m=String(e&&e.message||e);try{const j=JSON.parse(m);m=j.message||j.msg||j.error_description||m}catch(x){}toast('⚠ '+m.slice(0,140))}
@@ -177,26 +177,111 @@ async function doPhoneS(reg){const phone=normPh($('#ph').value);if(phone.length!
 async function doPassS(){try{const u=await OD.signIn(S.pend.phone,$('#pw').value);await setSess(u);S.st='phone';await pull();render()}catch(e){toast(t('Неверный номер или пароль|Нөмір немесе құпиясөз қате'))}}
 async function doCodeS(){const pw=$('#np2').value;if(pw.length<6)return toast(t('Пароль слишком короткий|Құпиясөз тым қысқа'));try{const ok=await OD.verifyCode(S.pend.phone,$('#cd').value.trim());if(ok!==true)return toast(t('Неверный код|Код қате'));await OD.signUp(S.pend.phone,pw);const u=await OD.signIn(S.pend.phone,pw);await setSess(u);S.st='phone';await pull();render()}catch(e){syncErr(e)}}
 let AIR=null;
-function setImg(d){IMG=d;$('#pv').innerHTML=`<img src="${d}" style="width:100%;max-height:200px;object-fit:cover;border-radius:12px;margin-top:8px">`;aiFill()}
-const AIP=()=>`Ты помощник интернет-магазина товаров для дома и продуктов в Казахстане. По фото определи товар. Ответь только JSON-объектом без пояснений: {"n":"название по-русски","k":"название по-казахски","c":"одна категория из: ${CATS.map(c=>c.id).join(', ')}","d":"описание 2–3 предложения по-русски","sp":"характеристики, по одной на строку, формат Название: значение","lo":число,"hi":число,"p":число,"note":"основа оценки, одно предложение"}. Поля lo, hi и p — ориентировочная розничная цена в тенге на рынке Казахстана (как в Kaspi Магазине и крупных супермаркетах): lo — минимум, hi — максимум, p — типичная цена. Не выдумывай то, чего не видно на фото. Если данных мало, пиши "уточнить".`;
+let IMG0='';
+const pv=()=>{const e=$('#pv');if(e)e.innerHTML=IMG?`<img src="${IMG}" style="width:100%;max-height:260px;object-fit:contain;border-radius:12px;margin-top:8px">`:''};
+function setImg(d){IMG0=d;IMG=d;pv();cutBg(true).then(()=>botRun(true))}
+function uncut(){if(IMG0){IMG=IMG0;pv()}}
 const dBlob=u=>{const[mm,b]=u.split(','),a=atob(b),x=new Uint8Array(a.length);for(let i=0;i<a.length;i++)x[i]=a.charCodeAt(i);return new Blob([x],{type:mm.match(/:(.*?);/)[1]})};
-async function aiFill(){
- if(!IMG)return toast(t('Сначала загрузите фото|Алдымен фото жүктеңіз'));
- const bt=$('#aib'),old=bt.textContent;bt.disabled=true;bt.textContent='⏳ …';
- const why={not_granted:t('Разрешите ИИ в окне Claude и повторите|Claude терезесінде рұқсат беріп, қайталаңыз'),images_unavailable:t('Просмотр фото недоступен|Фотоны қарау қолжетімсіз'),image_rejected:t('Фото не подходит. Загрузите JPG или PNG|Фото жарамсыз. JPG немесе PNG жүктеңіз'),rate_limited:t('Лимит. Повторите позже|Шектеу. Кейін қайталаңыз')};
- try{let txt;const sm=window.claude&&claude.use?await claude.use('sample'):null;
-  if(sm){const r=await sm(AIP(),{images:[dBlob(IMG)],modelTier:'default'});txt=r.text}
-  else if(window.OD&&OD.on){txt=(await OD.ai(IMG,AIP())).text}
-  else throw{message:t('ИИ работает на странице внутри Claude. На GitHub нужен Supabase.|ЖИ Claude ішіндегі бетте жұмыс істейді. GitHub-та Supabase керек.')};
-  const d=JSON.parse((txt.match(/\{[\s\S]*\}/)||[''])[0]);
-  const set=(i,v)=>{const e=$('#'+i);if(e&&v&&v!='уточнить')e.value=v};
-  if(d.lo>0&&d.hi>0)AIR=[Math.round(d.lo),Math.round(d.hi)];
-  set('fn',d.n);set('fk',d.k);set('fd',d.d);set('fs',d.sp);
-  if(CATS.some(c=>c.id==d.c))$('#fc').value=d.c;
-  if(!$('#fp').value&&d.p)$('#fp').value=Math.round(d.p);
-  $('#aih').textContent='✨ '+t('Ориентировочная рыночная цена|Нарықтағы шамамен баға')+': '+m(d.lo)+' – '+m(d.hi)+'. '+(d.note||'')+' '+t('Проверьте данные перед сохранением.|Сақтамас бұрын деректерді тексеріңіз.');
- }catch(e){toast(e instanceof SyntaxError?t('ИИ дал неверный ответ. Повторите.|ЖИ қате жауап берді. Қайталаңыз.'):why[e&&e.code]||(e&&e.message)||t('ИИ недоступен|ЖИ қолжетімсіз'))}
- bt.disabled=false;bt.textContent=old}
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+/* Убрать фон: цвета фона берутся с краёв снимка (k-means в Lab), объект остаётся, фон заменяется студийным. */
+async function removeBg(src,cat){
+ const im=await loadImg(src),W=im.naturalWidth,H=im.naturalHeight,k=Math.min(1,180/Math.max(W,H)),w=Math.max(8,Math.round(W*k)),h=Math.max(8,Math.round(H*k)),n=w*h;
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);
+ const px=x.getImageData(0,0,w,h).data,V=new Float32Array(n*3);
+ const lin=u=>u>.04045?Math.pow((u+.055)/1.055,2.4):u/12.92,fl=v=>v>.008856?Math.cbrt(v):7.787*v+16/116;
+ for(let i=0;i<n;i++){const r=lin(px[i*4]/255),g=lin(px[i*4+1]/255),b=lin(px[i*4+2]/255),X=fl((r*.4124+g*.3576+b*.1805)/.95047),Y=fl(r*.2126+g*.7152+b*.0722),Z=fl((r*.0193+g*.1192+b*.9505)/1.08883);V[i*3]=116*Y-16;V[i*3+1]=500*(X-Y);V[i*3+2]=200*(Y-Z)}
+ const K=8,d2=(i,m)=>{const a=V[i*3]-m[0],b=V[i*3+1]-m[1],e=V[i*3+2]-m[2];return a*a+b*b+e*e},c0=n>>1,C=[[V[c0*3],V[c0*3+1],V[c0*3+2]]];
+ while(C.length<K){let bi=0,bd=-1;for(let i=0;i<n;i+=5){let md=1e9;for(const m of C)md=Math.min(md,d2(i,m));if(md>bd){bd=md;bi=i}}C.push([V[bi*3],V[bi*3+1],V[bi*3+2]])}
+ const lab=new Uint8Array(n);
+ for(let it=0;it<8;it++){const S=C.map(()=>[0,0,0,0]);for(let i=0;i<n;i++){let bj=0,bd=1e9;for(let j=0;j<K;j++){const d=d2(i,C[j]);if(d<bd){bd=d;bj=j}}lab[i]=bj;const s=S[bj];s[0]+=V[i*3];s[1]+=V[i*3+1];s[2]+=V[i*3+2];s[3]++}S.forEach((s,j)=>{if(s[3])C[j]=[s[0]/s[3],s[1]/s[3],s[2]/s[3]]})}
+ const bw=Math.max(2,Math.round(Math.min(w,h)*.06)),bc=new Array(K).fill(0);let bt=0;
+ for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++)if(y<bw||y>=h-bw||xx<bw||xx>=w-bw){bc[lab[y*w+xx]]++;bt++}
+ const bg=bc.map(v=>v/bt>=.08);if(!bg.some(Boolean))bg[bc.indexOf(Math.max(...bc))]=true;
+ let fg=new Uint8Array(n);for(let i=0;i<n;i++)fg[i]=bg[lab[i]]?0:1;
+ const comp=new Int32Array(n),sizes=[0],st=[];let id=0;
+ for(let i=0;i<n;i++)if(fg[i]&&!comp[i]){id++;let sz=0;comp[i]=id;st.push(i);while(st.length){const p=st.pop(),qx=p%w,qy=(p/w)|0;sz++;
+  if(qx>0&&fg[p-1]&&!comp[p-1]){comp[p-1]=id;st.push(p-1)}if(qx<w-1&&fg[p+1]&&!comp[p+1]){comp[p+1]=id;st.push(p+1)}
+  if(qy>0&&fg[p-w]&&!comp[p-w]){comp[p-w]=id;st.push(p-w)}if(qy<h-1&&fg[p+w]&&!comp[p+w]){comp[p+w]=id;st.push(p+w)}}sizes[id]=sz}
+ const big=Math.max(...sizes);if(!(big>0))throw new Error('no object');
+ /* Выпуклая оболочка найденных кусков: товар обычно компактный. */
+ const pts=[];for(let i=0;i<n;i++)if(comp[i]&&sizes[comp[i]]>=big*.15)pts.push([i%w,(i/w)|0]);
+ if(pts.length<20)throw new Error('small');
+ pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);
+ const cr=(o,p,q)=>(p[0]-o[0])*(q[1]-o[1])-(p[1]-o[1])*(q[0]-o[0]),lo=[],up=[];
+ for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+ for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+ const hull=lo.slice(0,-1).concat(up.slice(0,-1)),HM=new Uint8Array(n);
+ for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){let ok=1;for(let j=0;j<hull.length;j++){if(cr(hull[j],hull[(j+1)%hull.length],[xx,y])<0){ok=0;break}}if(ok)HM[y*w+xx]=1}
+ /* Цвета, которые почти целиком лежат внутри оболочки, принадлежат товару (белые части упаковки и т.п.). */
+ const tot=new Array(K).fill(0),ins=new Array(K).fill(0);for(let i=0;i<n;i++){tot[lab[i]]++;if(HM[i])ins[lab[i]]++}
+ const isFg=tot.map((v,j)=>v&&ins[j]/v>=.6&&bc[j]/bt<.3);
+ for(let i=0;i<n;i++)fg[i]=HM[i]&&isFg[lab[i]]?1:0;
+ const out=new Uint8Array(n);
+ for(let i=0;i<n;i++){const qx=i%w,qy=(i/w)|0;if((qx==0||qy==0||qx==w-1||qy==h-1)&&!fg[i]&&!out[i]){out[i]=1;st.push(i);while(st.length){const p=st.pop(),ax=p%w,ay=(p/w)|0;
+  if(ax>0&&!fg[p-1]&&!out[p-1]){out[p-1]=1;st.push(p-1)}if(ax<w-1&&!fg[p+1]&&!out[p+1]){out[p+1]=1;st.push(p+1)}
+  if(ay>0&&!fg[p-w]&&!out[p-w]){out[p-w]=1;st.push(p-w)}if(ay<h-1&&!fg[p+w]&&!out[p+w]){out[p+w]=1;st.push(p+w)}}}}
+ for(let i=0;i<n;i++)if(!fg[i]&&!out[i])fg[i]=1;
+ const f2=new Uint8Array(n);let area=0;
+ for(let y=1;y<h-1;y++)for(let xx=1;xx<w-1;xx++){let s=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)s+=fg[(y+dy)*w+xx+dx];if(s>=5){f2[y*w+xx]=1;area++}}
+ if(area<n*.03||area>n*.92)throw new Error('bad mask');
+ const mc=document.createElement('canvas');mc.width=w;mc.height=h;const mg=mc.getContext('2d'),md0=mg.createImageData(w,h);
+ for(let i=0;i<n;i++){md0.data[i*4]=md0.data[i*4+1]=md0.data[i*4+2]=255;md0.data[i*4+3]=f2[i]?255:0}mg.putImageData(md0,0,0);
+ const mf=document.createElement('canvas');mf.width=W;mf.height=H;const mx=mf.getContext('2d',{willReadFrequently:true});mx.imageSmoothingEnabled=true;mx.imageSmoothingQuality='high';mx.drawImage(mc,0,0,W,H);
+ const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d',{willReadFrequently:true});ox.drawImage(im,0,0);
+ const od=ox.getImageData(0,0,W,H),md=mx.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=0,y1=0;
+ for(let i=0;i<W*H;i++){let a=md[i*4+3]/255;a=Math.max(0,Math.min(1,(a-.5)*3+.5));od.data[i*4+3]=a*255;if(a>.5){const X=i%W,Y=(i/W)|0;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}}
+ ox.putImageData(od,0,0);
+ const bwid=x1-x0+1,bhei=y1-y0+1,S=600,pal=PAL[cat]||['#fff3c4','#ffb347'],cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d');
+ const gr=g.createRadialGradient(S*.3,S*.22,0,S*.5,S*.5,S*.8);gr.addColorStop(0,'#fff');gr.addColorStop(.38,pal[0]);gr.addColorStop(1,pal[1]);g.fillStyle=gr;g.fillRect(0,0,S,S);
+ const sc=Math.min(S*.78/bwid,S*.74/bhei),dw=bwid*sc,dh=bhei*sc,dx=(S-dw)/2,dy=(S-dh)/2-S*.03;
+ g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(S/2,dy+dh+S*.015,dw*.42,S*.03,0,0,7);g.fill();
+ g.drawImage(o,x0,y0,bwid,bhei,dx,dy,dw,dh);
+ return cv.toDataURL('image/jpeg',.85)}
+async function cutBg(auto){if(!IMG0)return toast(t('Сначала сделайте снимок|Алдымен суретке түсіріңіз'));
+ const bt=$('#bc');if(bt)bt.disabled=true;
+ try{IMG=await removeBg(IMG0,($('#fc')||{}).value||'home');pv();if(!auto)toast('✓')}catch(e){IMG=IMG0;pv();toast(t('Фон убрать не удалось. Снимите на однотонном фоне.|Фонды алу мүмкін болмады. Біртекті фонда түсіріңіз.'))}
+ if(bt)bt.disabled=false}
+/* Бот-поиск: штрихкод -> открытые базы; если кода нет, бот читает текст на упаковке (OCR) и ищет по названию. */
+const OFF=[['off','world.openfoodfacts.org','food','Open Food Facts'],['obf','world.openbeautyfacts.org','beauty','Open Beauty Facts'],['opf','world.openproductsfacts.org','home','Open Products Facts']];
+const FLD='code,product_name,product_name_ru,generic_name,generic_name_ru,brands,quantity,ingredients_text,ingredients_text_ru,countries,packaging,nutriments';
+let BR=[];
+const jget=async u=>{const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
+async function scanCode(src){try{if(!('BarcodeDetector' in window))return null;const r=await new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']}).detect(await loadImg(src));return r[0]?r[0].rawValue:null}catch(e){return null}}
+async function byCode(code,only){for(const o of OFF){if(only&&o[0]!=only)continue;try{const j=await jget('https://'+o[1]+'/api/v2/product/'+code+'.json?fields='+FLD);if(j.status==1&&j.product)return{...j.product,code,_src:o}}catch(e){}}return null}
+const loadScript=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+async function readText(src){if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+ const{data}=await Tesseract.recognize(src,'rus+eng');
+ return(data.words||[]).filter(w=>w.confidence>55&&/[A-Za-zА-Яа-яЁё]{3,}/.test(w.text)).sort((a,b)=>(b.bbox.y1-b.bbox.y0)-(a.bbox.y1-a.bbox.y0)).slice(0,4).map(w=>w.text.replace(/[^A-Za-zА-Яа-яЁё0-9-]/g,'')).filter(Boolean).join(' ')}
+async function searchDb(q){const L=await Promise.all(OFF.map(async o=>{try{const j=await jget('https://'+o[1]+'/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=5&fields=code,product_name,product_name_ru,brands,quantity,image_front_small_url');return(j.products||[]).filter(p=>p.code).map(p=>({...p,_src:o}))}catch(e){return[]}}));return L.flat()}
+function showRes(list){BR=list;$('#bl').innerHTML=list.length?list.map((p,i)=>`<div class="box row" style="cursor:pointer" onclick="pickRes(${i})"><div class="row" style="justify-content:flex-start">${p.image_front_small_url?`<img class="th" src="${E(p.image_front_small_url)}" alt="" referrerpolicy="no-referrer">`:'<div class="th ph">📦</div>'}<div><b>${E(p.product_name_ru||p.product_name||'—')}</b><br><span class="mu">${E(p.brands||'')} ${E(p.quantity||'')} · ${p._src[3]}</span></div></div><span>›</span></div>`).join(''):`<p class="mu">${t('Ничего не найдено. Измените название и нажмите «Найти».|Ештеңе табылмады. Атауын өзгертіп, «Табу» басыңыз.')}</p>`}
+async function pickRes(i){const p=BR[i];$('#bl').innerHTML='<p class="mu">⏳ …</p>';fillFrom(await byCode(p.code,p._src[0])||p)}
+async function botRun(auto){const L=$('#bl');if(!L)return;let q=($('#bq')||{}).value.trim();L.innerHTML='<p class="mu">⏳ '+t('Бот ищет…|Бот іздеуде…')+'</p>';
+ try{
+  if(!q&&IMG0){const code=await scanCode(IMG0);if(code)q=code}
+  if(/^\d{8,14}$/.test(q)){const r=await byCode(q);if(r){L.innerHTML='';return fillFrom(r)}}
+  if(!q&&IMG0){q=await readText(IMG0)}
+  if($('#bq'))$('#bq').value=q;
+  if(!q){L.innerHTML=`<p class="mu">${t('Бот не нашёл штрихкод и текст. Введите название и нажмите «Найти».|Бот штрихкод пен мәтінді таппады. Атауын енгізіп, «Табу» басыңыз.')}</p>`;return}
+  showRes(await searchDb(q))
+ }catch(e){L.innerHTML=`<p class="mu">${t('Нет связи с базами. Бот работает на сайте GitHub. Введите данные вручную.|Базаға қосылу жоқ. Бот GitHub сайтында жұмыс істейді. Деректерді қолмен енгізіңіз.')}</p>`}}
+async function fillFrom(p){
+ const set=(i,v)=>{const e=$('#'+i);if(e&&v)e.value=v};
+ const nm0=p.product_name_ru||p.product_name||p.generic_name_ru||p.generic_name||'',br=(p.brands||'').split(',')[0].trim(),qty=p.quantity||'',gen=p.generic_name_ru||p.generic_name||'',ing=(p.ingredients_text_ru||p.ingredients_text||'').replace(/_/g,'').trim(),nu=p.nutriments||{};
+ let name=nm0;if(br&&!name.toLowerCase().includes(br.toLowerCase()))name+=' '+br;if(qty&&!name.includes(qty))name+=', '+qty;
+ const sp=[];if(br)sp.push('Бренд: '+br);if(qty)sp.push('Вес/объём: '+qty);if(p.countries)sp.push('Страна продажи: '+p.countries);if(ing)sp.push('Состав: '+ing.slice(0,300));
+ const n1=k=>nu[k]!=null?Math.round(nu[k]*10)/10:null;
+ if(n1('energy-kcal_100g')!=null)sp.push('Энергетическая ценность: '+n1('energy-kcal_100g')+' ккал на 100 г');
+ const bz=[n1('proteins_100g'),n1('fat_100g'),n1('carbohydrates_100g')];if(bz.every(v=>v!=null))sp.push('Белки / жиры / углеводы: '+bz.join(' / ')+' г на 100 г');
+ if(p.packaging)sp.push('Упаковка: '+p.packaging);
+ const d=[name+'.',gen&&gen!=nm0?gen+'.':'',br?'Бренд: '+br+'.':'',ing?'В составе: '+ing.slice(0,160)+(ing.length>160?'…':'')+'.':''].filter(Boolean).join(' ');
+ set('fn',name);set('fd',d);set('fs',sp.join('\n'));
+ const cat=p._src&&p._src[2];if(cat&&cat!='home'&&CATS.some(c=>c.id==cat))$('#fc').value=cat;
+ let hint=t('Данные: |Дерек көзі: ')+(p._src?p._src[3]:'')+t(' (открытая база). Проверьте и отредактируйте текст.| (ашық база). Мәтінді тексеріп, өңдеңіз.');
+ try{if(p.code){const j=await jget('https://prices.openfoodfacts.org/api/v1/prices?product_code='+p.code+'&currency=KZT&size=20'),v=(j.items||[]).map(x=>+x.price).filter(x=>x>0).sort((a,b)=>a-b);
+  if(v.length){AIR=[v[0],v[v.length-1]];if(!$('#fp').value)$('#fp').value=v[v.length>>1];hint+=' '+t('Цены в KZT: |KZT бағалары: ')+m(v[0])+' – '+m(v[v.length-1])+'.'}
+  else hint+=' '+t('Цены для Казахстана не найдены. Введите цену вручную.|Қазақстан бағалары табылмады. Бағаны қолмен енгізіңіз.')}}catch(e){}
+ const h=$('#aih');if(h)h.textContent=hint;const L=$('#bl');if(L)L.innerHTML=''}
+function openQ(k){const q=encodeURIComponent((($('#bq')||{}).value||($('#fn')||{}).value||'').trim());if(!q){toast(t('Введите название|Атауын енгізіңіз'));return}window.open(k=='k'?'https://kaspi.kz/shop/search/?text='+q:'https://www.google.com/search?q='+q,'_blank','noopener')}
 function saveP(id){const o={c:$('#fc').value,n:$('#fn').value.trim(),k:$('#fk').value.trim(),p:+$('#fp').value,op:+$('#fo').value||0,nw:$('#fw').checked,q:+$('#fq').value,r:Math.min(5,+$('#fr').value),d:$('#fd').value,sp:$('#fs').value,img:IMG,f:$('#ff').checked};if(AIR)o.mk=AIR;if(!o.n||!o.p)return toast(t('Заполните название и цену|Атау мен бағаны толтырыңыз'));if(SRV())return srvSaveP(id,o);if(id){const p=db.p.find(x=>x.id==id);if(!IMG)o.img=p.img;else if(IMG!==p.img)o.cr='';Object.assign(p,o)}else db.p.unshift({id:Date.now(),e:'📦',...o});sav();go('cab')}
 function render(){$('#lb').textContent=lang=='ru'?'ҚАЗ':'РУС';$('#app').innerHTML=(V[S.v]||V.home)();const n=cart.reduce((s,l)=>s+l.n,0),on=S.v;const items=[['home',ic('home'),'Главная|Басты'],['cat',ic('grid'),'Каталог|Каталог'],['fest',ic('gift'),'Празднику|Мерекеге'],['cart',ic('cart'),'Корзина|Себет'],['me',ic('user'),isStaff()?'Кабинет|Кабинет':'Профиль|Профиль']];$('#nav').innerHTML=items.map(([k,i,l])=>`<a class="${on==k||(k=='me'&&['cab','pf'].includes(on))||(k=='cat'&&on=='prod')?'on':''}" onclick="go('${k}')">${i}${t(l)}${k=='cart'&&n?`<span class="bd">${n}</span>`:''}</a>`).join('');
 if(S.v=='pay'&&window.QRCode){const tot=cart.reduce((s,l)=>s+(db.p.find(x=>x.id==l.id)?.p||0)*l.n,0);new QRCode($('#qr'),{text:`Kaspi Gold +77071657417 ${tot} KZT`,width:170,height:170})}}
