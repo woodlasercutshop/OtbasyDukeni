@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#e2432f"><title>Otbasy Dukeni</title>
+<meta name="theme-color" content="#d6202f"><title>Otbasy Dukeni</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json"><script src="config.js"></script><script src="api.js"></script><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root{--bg:#f6f4ee;--sf:#fff;--tx:#1c2420;--mu:#6b756f;--ac:#d93a2b;--ac2:#e8a317;--bd:#e3dfd3;--rd:#d64545;--pg:linear-gradient(180deg,#fff2b3 0,#ffd9b0 50%,#ffc9c0 100%);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121815;--sf:#1b241f;--tx:#eef2ee;--mu:#9aa59e;--bd:#2c3831;--ac:#ff7a5c;--pg:var(--bg)}}
+
 *{box-sizing:border-box}html,body{margin:0}body{background:var(--pg) fixed no-repeat,var(--bg);color:var(--tx);font:15px/1.4 system-ui,sans-serif;padding-bottom:84px}
 header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#f7c52b,#e2432f);color:#fff;text-shadow:0 1px 2px #0006;padding:10px 12px;display:flex;gap:8px;align-items:center}
 header b{font-size:17px;white-space:nowrap}header input{flex:1;min-width:0}
@@ -40,7 +40,7 @@ nav a svg{display:block;margin:0 auto 2px}.bd{position:absolute;top:2px;left:55%
 .rv{columns:2;gap:8px}.rv .box{break-inside:avoid}.rv img{width:100%;border-radius:10px}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:20px;display:none;z-index:9}
 .mu{color:var(--mu);font-size:13px}.pre{white-space:pre-line}
-.ph span{position:relative;z-index:1;filter:drop-shadow(0 9px 6px #0005);transform:scale(1.08)}.ph::after{content:'';position:absolute;bottom:11%;left:25%;width:50%;height:8%;border-radius:50%;background:#0003;filter:blur(5px)}body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--tile) 0 0/320px 320px;opacity:.17}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body::before{opacity:.09}}
+.ph span{position:relative;z-index:1;filter:drop-shadow(0 9px 6px #0005);transform:scale(1.08)}.ph::after{content:'';position:absolute;bottom:11%;left:25%;width:50%;height:8%;border-radius:50%;background:#0003;filter:blur(5px)}body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--tile) 0 0/320px 320px;opacity:.17}
 body{font-family:'Nunito',system-ui,sans-serif;font-weight:600;padding-bottom:100px}
 :root{--pg:linear-gradient(180deg,#ffee8a 0,#ffcf9a 45%,#ffb5a8 100%)}
 header{border-radius:0 0 24px 24px;box-shadow:0 8px 20px #e2432f55;padding:12px}
@@ -76,10 +76,37 @@ body::after{content:'';position:fixed;inset:-20%;z-index:-2;pointer-events:none;
 #fx{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:.42}
 #fx span{position:absolute;bottom:-70px;animation:rise linear infinite;filter:drop-shadow(0 6px 4px #0003)}
 @keyframes rise{from{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(calc(var(--dx)*.5),-65vh,0) rotate(calc(var(--r)*.5))}to{transform:translate3d(var(--dx),-130vh,0) rotate(var(--r))}}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body::after{opacity:.3}:root:not([data-theme=light]) #fx{opacity:.25}}
+
 @media(prefers-reduced-motion:reduce){body::before,body::after,#fx span,.fl{animation:none!important}#fx{display:none}}
+
+:root{--pg:linear-gradient(180deg,#fff3b8 0,#ffd95e 35%,#f4b52e 70%,#e09a1f 100%)}
+body::after{background:radial-gradient(circle at 20% 25%,#fffc,transparent 38%),radial-gradient(circle at 80% 70%,#ffb30055,transparent 42%),radial-gradient(circle at 65% 8%,#fff0a088,transparent 38%),radial-gradient(circle at 10% 85%,#e0951f44,transparent 40%)}
+.ct{background:linear-gradient(180deg,#f0fffd,#c4f5ef 100%)}
+.ct i{background:linear-gradient(180deg,#eafffc 0,#3ee0d0 45%,#0a9aa0 100%);box-shadow:0 5px 0 #06696e,0 9px 12px #0a4f5555,inset 0 2px 3px #fffc}
+.ct:active i{box-shadow:0 1px 0 #06696e,0 3px 6px #0a4f5555,inset 0 2px 3px #fffc}
+
+:root{--bg:#eaf7ff;--sf:#fff;--tx:#1b2a3a;--mu:#5d7388;--bd:#cfe5f3;--ac:#d6202f;--ac2:#f5b82e;--rd:#d6202f;--pg:linear-gradient(180deg,#8fd6ff 0,#cdeeff 40%,#eaf8ff 75%,#fff 100%)}
+html{color-scheme:light}
+body{color:var(--tx)}
+header{background:linear-gradient(180deg,#ff5468 0,#d6202f 55%,#a40f22 100%);border-radius:0;box-shadow:0 6px 16px #a40f2244;margin-bottom:14px}
+header::after{content:'';position:absolute;left:0;right:0;bottom:-11px;height:12px;background:radial-gradient(circle at 10px 0,#fff 9px,transparent 10px) 0 0/20px 12px repeat-x;filter:drop-shadow(0 2px 2px #2b78a844)}
+.bt{background:linear-gradient(180deg,#ff5a6a,#d6202f);box-shadow:0 4px 0 #8f0f20,0 8px 14px #d6202f55}.bt:active{box-shadow:0 1px 0 #8f0f20}
+.bt.g,.bt.wh,.bt.ol{box-shadow:0 3px 8px #2b78a833}.bt.g{background:#fff;color:var(--tx)}.bt.wh{background:#fff;color:#d6202f}
+.bt.d{background:linear-gradient(180deg,#8fa6bb,#5f7790);box-shadow:0 3px 0 #3f566c}
+h2::before{background:linear-gradient(180deg,#ff4d5e,#0f7a4a)}
+.hero{background:linear-gradient(180deg,#ff4d5e 0,#c4162a 55%,#0f7a4a 125%);box-shadow:0 12px 26px #c4162a55}
+.pm{background:linear-gradient(180deg,#ff4d5e,#b81428);box-shadow:0 10px 22px #b8142844}.pm.ad{background:linear-gradient(180deg,#27b86d,#0b6b3c);box-shadow:0 10px 22px #0b6b3c44}
+.chip.on{background:linear-gradient(180deg,#ff5a6a,#d6202f);color:#fff}
+nav a.on{background:linear-gradient(180deg,#ff5a6a,#d6202f);box-shadow:0 4px 10px #d6202f66}
+.card,.box,.ct{box-shadow:0 8px 18px #2b78a830}
+.tg{background:linear-gradient(180deg,#ff5a6a,#c4162a)}.tg.nw{background:linear-gradient(180deg,#3ccf7c,#0f7a4a)}
+.pr{color:#d6202f}
+#toast{background:linear-gradient(180deg,#ff5a6a,#c4162a);color:#fff}
+body::after{background:radial-gradient(circle at 20% 25%,#fffc,transparent 38%),radial-gradient(circle at 80% 70%,#ff5a6a33,transparent 42%),radial-gradient(circle at 65% 8%,#bfe9ffaa,transparent 38%),radial-gradient(circle at 10% 85%,#2fa86a33,transparent 40%)}
+#fx{opacity:.85}#fx span{bottom:auto;top:-70px;animation-name:fall;filter:drop-shadow(0 3px 3px #2b78a855)}
+@keyframes fall{from{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(calc(var(--dx)*.5),58vh,0) rotate(calc(var(--r)*.5))}to{transform:translate3d(var(--dx),118vh,0) rotate(var(--r))}}
 </style></head><body>
-<header><b>🏠 Otbasy Dukeni</b><input id="sq" placeholder="Іздеу / Поиск" oninput="S.q=this.value;S.cat='all';if(S.v!='cat')go('cat');else q()"><button class="lg" onclick="setLang()" id="lb"></button></header>
+<header><b>🎄 Otbasy Dukeni</b><input id="sq" placeholder="Іздеу / Поиск" oninput="S.q=this.value;S.cat='all';if(S.v!='cat')go('cat');else q()"><button class="lg" onclick="setLang()" id="lb"></button></header>
 <main id="app"></main><nav id="nav"></nav><div id="toast"></div>
 <script>
 const $=s=>document.querySelector(s);
@@ -90,8 +117,8 @@ let lang=ld('lang','ru');const t=s=>s.split('|')[lang=='kk'?1:0]||s;
 const SELLER='77071657417',DEV='77081241853',ROLE={[SELLER]:'s',[DEV]:'d'};
 const IC={food:'M12 7c-3-2-7 0-7 5s3 9 7 9 7-4 7-9-4-7-7-5zM12 7c0-2 1-4 3-4',clean:'M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z',home:'M3 11l9-8 9 8v10H3zM9 21v-6h6v6',furn:'M4 11V8a3 3 0 013-3h10a3 3 0 013 3v3M2 13a2 2 0 014 0v3h12v-3a2 2 0 014 0v6H2z',tech:'M3 5h18v12H3zM8 21h8M12 17v4',dish:'M4 8h13v6a5 5 0 01-5 5H9a5 5 0 01-5-5zM17 10h2a2 2 0 010 4h-2M7 3v2M11 3v2',tools:'M14 6a4 4 0 005 5l-9 9a2 2 0 01-3-3l9-9a4 4 0 00-2-2z',garden:'M5 19c0-9 5-14 15-14 0 10-5 15-14 15M5 19l7-7',kids:'M12 3a9 9 0 100 18 9 9 0 000-18zM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01',beauty:'M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z',pets:'M12 20c-3 0-5-2-5-4s3-4 5-4 5 2 5 4-2 4-5 4zM6 10h.01M10 6h.01M14 6h.01M18 10h.01',stat:'M4 20l1-4L16 5l3 3L8 19z',auto:'M3 14l2-6h14l2 6v4H3zM7 18v2M17 18v2',pharm:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',wear:'M8 3l-5 4 3 3 2-1v12h8V9l2 1 3-3-5-4a4 4 0 01-8 0z',gift:'M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9S8 9 8 6a2 2 0 014 0 2 2 0 014 0c0 3-4 3-4 3z',cart:'M3 4h3l2 11h10l2-8H7M9 20h.01M17 20h.01',user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24"><path d="${IC[n]}"/></svg>`;
-(function(){const L=['food','clean','home','furn','tech','dish','tools','garden','kids','beauty','pets','stat','auto','pharm','wear','gift'],R=[-14,10,-6,18,8,-18,12,-8,16,-12,6,-20,10,-4,14,-10];let g='';L.forEach((k,i)=>{const r=i/4|0,x=(i%4)*80+(r%2?38:8),y=r*80+8;g+=`<g transform="translate(${x} ${y}) rotate(${R[i]} 20 20) scale(1.7)"><path d="${IC[k]}"/></g>`});const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320"><g fill="none" stroke="#d2461f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${g}</g></svg>`;document.documentElement.style.setProperty('--tile',`url("data:image/svg+xml,${encodeURIComponent(svg)}")`)})();
-(function(){const em=['🍎','🎁','🧺','🛒','⭐','🧴','🍞','🧸','🌿','🎈','🥛','🍋','🧼','💛'],f=document.createElement('div');f.id='fx';let h='';for(let i=0;i<16;i++){const d=16+Math.random()*18;h+=`<span style="left:${(Math.random()*96).toFixed(1)}%;font-size:${(22+Math.random()*26).toFixed(0)}px;animation-duration:${d.toFixed(1)}s;animation-delay:${(-Math.random()*d).toFixed(1)}s;--dx:${(Math.random()*160-80).toFixed(0)}px;--r:${(Math.random()*120-60).toFixed(0)}deg">${em[i%em.length]}</span>`}f.innerHTML=h;document.body.prepend(f)})();
+(function(){const L=['food','clean','home','furn','tech','dish','tools','garden','kids','beauty','pets','stat','auto','pharm','wear','gift'],R=[-14,10,-6,18,8,-18,12,-8,16,-12,6,-20,10,-4,14,-10];let g='';L.forEach((k,i)=>{const r=i/4|0,x=(i%4)*80+(r%2?38:8),y=r*80+8;g+=`<g transform="translate(${x} ${y}) rotate(${R[i]} 20 20) scale(1.7)"><path d="${IC[k]}"/></g>`});const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320"><g fill="none" stroke="#3b9fd6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${g}</g></svg>`;document.documentElement.style.setProperty('--tile',`url("data:image/svg+xml,${encodeURIComponent(svg)}")`)})();
+(function(){const em=['❄️','❄️','🎄','❄️','⛄','❄️','🎁','❄️','⭐','🔔','❄️','🧦','🎅','❄️'],f=document.createElement('div');f.id='fx';let h='';for(let i=0;i<26;i++){const d=16+Math.random()*18;h+=`<span style="left:${(Math.random()*96).toFixed(1)}%;font-size:${(22+Math.random()*26).toFixed(0)}px;animation-duration:${d.toFixed(1)}s;animation-delay:${(-Math.random()*d).toFixed(1)}s;--dx:${(Math.random()*160-80).toFixed(0)}px;--r:${(Math.random()*120-60).toFixed(0)}deg">${em[i%em.length]}</span>`}f.innerHTML=h;document.body.prepend(f)})();
 const EM={food:'🍎',clean:'🧴',home:'🛋️',furn:'🪑',tech:'📺',dish:'🍳',tools:'🔧',garden:'🌿',kids:'🧸',beauty:'💄',pets:'🐾',stat:'✏️',auto:'🚗',pharm:'💊',wear:'👕',gift:'🎁'};
 const ci=id=>db.ci&&db.ci[id]?`<img src="${db.ci[id]}" alt="">`:EM[id];
 async function setCi(id,d){db.ci=db.ci||{};try{if(SRV()){db.ci[id]=await up(d);await OD.upsert('settings',{key:'ci',value:db.ci},'key')}else{db.ci[id]=d;sav()}render()}catch(e){syncErr(e)}}
@@ -129,7 +156,7 @@ const PAL={food:['#fff3c4','#ffb347'],clean:['#d9f3ff','#6bb8ff'],home:['#ffe3ec
 const PH=(c,e)=>{const a=PAL[c]||['#fff3c4','#ffb347'];return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="g" cx=".3" cy=".22" r="1"><stop offset="0" stop-color="#fff"/><stop offset=".38" stop-color="${a[0]}"/><stop offset="1" stop-color="${a[1]}"/></radialGradient></defs><rect width="100" height="100" fill="url(#g)"/><ellipse cx="50" cy="80" rx="22" ry="4" fill="#0003"/><text x="50" y="66" font-size="48" text-anchor="middle">${e||'📦'}</text></svg>`)};
 const pim=(o,c='')=>{if(o.img)return `<img class="${c}" src="${E(o.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-c="${o.c||''}" data-e="${o.e||''}" onerror="this.onerror=null;this.src=PH(this.dataset.c,this.dataset.e)">`;const a=PAL[o.c];return `<div class="ph ${c}"${a?` style="background:radial-gradient(circle at 30% 22%,#fff 0,${a[0]} 38%,${a[1]} 100%)"`:''}><span>${o.e||'📦'}</span></div>`};
 const card=p=>{const sl=p.op>p.p;return `<div class="card" onclick="go('prod',${p.id})"><div class="im">${pim(p)}${sl?`<span class="tg">-${Math.round((1-p.p/p.op)*100)}%</span>`:''}${p.nw?`<span class="tg nw">${t('Новинка|Жаңа')}</span>`:''}</div><b>${E(nm(p))}</b><div class="r">★ ${p.r||'–'}</div><div class="pr">${m(p.p)}${sl?` <s class="mu" style="font-weight:400;font-size:12px">${m(p.op)}</s>`:''}</div><button class="bt s" onclick="event.stopPropagation();add(${p.id})">${t('В корзину|Себетке')}</button></div>`};
-const hero=()=>`<div class="hero"><small>${t('Добро пожаловать|Қош келдіңіз')}</small><h1>${t('Всё для дома и семьи|Үй мен отбасыға бәрі')}</h1><p>${t('Продукты, товары для дома и подарки. Самовывоз из магазина, оплата через Kaspi.|Азық-түлік, үй тауарлары және сыйлықтар. Дүкеннен өзі алып кету, Kaspi арқылы төлем.')}</p><div class="row" style="justify-content:flex-start;gap:8px"><button class="bt wh" onclick="S.cat='all';go('cat')">${t('Каталог|Каталог')}</button><button class="bt ol" onclick="go('fest')">🎁 ${t('К празднику|Мерекеге')}</button></div><span class="fl f1">🍎</span><span class="fl f2">🎁</span><span class="fl f3">🧺</span><span class="fl f4">⭐</span></div><div class="perk"><span>🏬 ${t('Самовывоз|Өзі алып кету')}</span><span>💳 Kaspi Gold</span><span>🎁 ${t('Подарки|Сыйлықтар')}</span><span>⭐ ${t('Качество|Сапа')}</span></div>`;
+const hero=()=>`<div class="hero"><small>${t('С наступающим Новым годом!|Жаңа жыл құтты болсын!')}</small><h1>${t('Всё для дома и праздничного стола|Үй мен мерекелік дастарқанға бәрі')}</h1><p>${t('Продукты, товары для дома и подарки. Самовывоз из магазина, оплата через Kaspi.|Азық-түлік, үй тауарлары және сыйлықтар. Дүкеннен өзі алып кету, Kaspi арқылы төлем.')}</p><div class="row" style="justify-content:flex-start;gap:8px"><button class="bt wh" onclick="S.cat='all';go('cat')">${t('Каталог|Каталог')}</button><button class="bt ol" onclick="go('fest')">🎁 ${t('К празднику|Мерекеге')}</button></div><span class="fl f1">🎄</span><span class="fl f2">🎁</span><span class="fl f3">⛄</span><span class="fl f4">❄️</span></div><div class="perk"><span>🏬 ${t('Самовывоз|Өзі алып кету')}</span><span>💳 Kaspi Gold</span><span>🎁 ${t('Подарки|Сыйлықтар')}</span><span>🎄 ${t('Новогодний ассортимент|Жаңа жылдық ассортимент')}</span></div>`;
 const sec=(h,a)=>a.length?`<h2>${t(h)}</h2><div class="sl">${a.map(p=>`<div style="min-width:160px;max-width:160px">${card(p)}</div>`).join('')}</div>`:'';
 function add(id){const p=db.p.find(x=>x.id==id);const l=cart.find(x=>x.id==id);if((l?l.n:0)>=p.q)return toast(t('Нет в наличии|Қоймада жоқ'));l?l.n++:cart.push({id,n:1});sv('cart',cart);render();toast('✓ '+t('Добавлено|Қосылды'))}
 function promos(){return `<div class="sl">${db.promos.map(x=>`<div class="pm ${x.kind=='ad'?'ad':''}">${pim(x,'')}<div><small>${x.kind=='ad'?t('Реклама|Жарнама'):x.kind=='news'?t('Объявление|Хабарландыру'):t('Акция|Акция')}</small><br><b>${E(tx(x))}</b><br><small>${E(x.x&&x.x.includes('|')?t(x.x):x.x)}</small></div></div>`).join('')}</div>`}
@@ -182,7 +209,7 @@ const rP=o=>({category:o.c,name:o.n,name_kk:o.k||null,description:o.d,specs:o.sp
 function syncErr(e,q){console.error(e);if(q===true)return;let m=String(e&&e.message||e);try{const j=JSON.parse(m);m=j.message||j.msg||j.error_description||m}catch(x){}toast('⚠ '+m.slice(0,140))}
 const up=async d=>d&&d.startsWith('data:')?await OD.upload(dBlob(d)):d||null;
 async function setSess(u){const pr=(await OD.myProfile(u.id))[0];if(!pr)throw new Error('Profile not found');sess={id:u.id,phone:pr.phone,name:pr.name||pr.phone,role:{seller:'s',developer:'d'}[pr.role]||'c'}}
-async function pull(q){if(!SRV())return;try{
+async function pull(q){if(!SRV())return;try{if(ld('cartv',0)<2){cart=[];sv('cart',[]);sv('cartv',2)}
  const J=[OD.list('products','?select=*&order=id.desc'),OD.list('promos','?select=*&order=id.desc'),OD.list('reviews','?select=*&order=id.desc'),OD.list('client_ads','?select=*&order=id.desc'),OD.list('settings','?select=*')];
  if(sess)J.push(OD.list('orders','?select=*&order=id.desc'));
  if(isStaff())J.push(OD.list('profiles','?select=*&order=created_at.desc'),OD.list('reg_requests','?select=*&order=id.desc&limit=50'));
@@ -324,7 +351,8 @@ async function fillFrom(p){
  const h=$('#aih');if(h)h.textContent=hint;const L=$('#bl');if(L)L.innerHTML=''}
 function openQ(k){const q=encodeURIComponent((($('#bq')||{}).value||($('#fn')||{}).value||'').trim());if(!q){toast(t('Введите название|Атауын енгізіңіз'));return}window.open(k=='k'?'https://kaspi.kz/shop/search/?text='+q:'https://www.google.com/search?q='+q,'_blank','noopener')}
 function saveP(id){const o={c:$('#fc').value,n:$('#fn').value.trim(),k:$('#fk').value.trim(),p:+$('#fp').value,op:+$('#fo').value||0,nw:$('#fw').checked,q:+$('#fq').value,r:Math.min(5,+$('#fr').value),d:$('#fd').value,sp:$('#fs').value,img:IMG,f:$('#ff').checked};if(AIR)o.mk=AIR;if(!o.n||!o.p)return toast(t('Заполните название и цену|Атау мен бағаны толтырыңыз'));if(SRV())return srvSaveP(id,o);if(id){const p=db.p.find(x=>x.id==id);if(!IMG)o.img=p.img;else if(IMG!==p.img)o.cr='';Object.assign(p,o)}else db.p.unshift({id:Date.now(),e:'📦',...o});sav();go('cab')}
-function render(){$('#lb').textContent=lang=='ru'?'ҚАЗ':'РУС';$('#app').innerHTML=(V[S.v]||V.home)();const n=cart.reduce((s,l)=>s+l.n,0),on=S.v;const items=[['home',ic('home'),'Главная|Басты'],['cat',ic('grid'),'Каталог|Каталог'],['fest',ic('gift'),'Празднику|Мерекеге'],['cart',ic('cart'),'Корзина|Себет'],['me',ic('user'),isStaff()?'Кабинет|Кабинет':'Профиль|Профиль']];$('#nav').innerHTML=items.map(([k,i,l])=>`<a class="${on==k||(k=='me'&&['cab','pf'].includes(on))||(k=='cat'&&on=='prod')?'on':''}" onclick="go('${k}')">${i}${t(l)}${k=='cart'&&n?`<span class="bd">${n}</span>`:''}</a>`).join('');
+function cleanCart(){const k=cart.map(l=>{const p=db.p.find(x=>x.id==l.id);return p&&p.q>0?{id:l.id,n:Math.min(l.n,p.q)}:null}).filter(l=>l&&l.n>0);if(k.length!=cart.length||k.some((l,i)=>l.n!=cart[i].n)){cart=k;sv('cart',cart)}}
+function render(){cleanCart();$('#lb').textContent=lang=='ru'?'ҚАЗ':'РУС';$('#app').innerHTML=(V[S.v]||V.home)();const n=cart.reduce((s,l)=>s+l.n,0),on=S.v;const items=[['home',ic('home'),'Главная|Басты'],['cat',ic('grid'),'Каталог|Каталог'],['fest',ic('gift'),'Празднику|Мерекеге'],['cart',ic('cart'),'Корзина|Себет'],['me',ic('user'),isStaff()?'Кабинет|Кабинет':'Профиль|Профиль']];$('#nav').innerHTML=items.map(([k,i,l])=>`<a class="${on==k||(k=='me'&&['cab','pf'].includes(on))||(k=='cat'&&on=='prod')?'on':''}" onclick="go('${k}')">${i}${t(l)}${k=='cart'&&n?`<span class="bd">${n}</span>`:''}</a>`).join('');
 if(S.v=='pay'&&window.QRCode){const tot=cart.reduce((s,l)=>s+(db.p.find(x=>x.id==l.id)?.p||0)*l.n,0);new QRCode($('#qr'),{text:`Kaspi Gold +77071657417 ${tot} KZT`,width:170,height:170})}}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 render();
