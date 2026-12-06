@@ -68,6 +68,16 @@ nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));padd
 nav a{border-radius:18px;margin:0 2px 4px;padding:7px 2px;font-weight:800}
 nav a.on{color:#fff;background:linear-gradient(180deg,#ffb92e,#e2432f);box-shadow:0 4px 10px #e2432f66}
 #toast{bottom:112px;border-radius:16px;font-weight:700}
+
+body::before{inset:-320px;animation:drift 45s linear infinite;will-change:transform;opacity:.2}
+@keyframes drift{to{transform:translate(320px,320px)}}
+body::after{content:'';position:fixed;inset:-20%;z-index:-2;pointer-events:none;background:radial-gradient(circle at 20% 25%,#fffa,transparent 38%),radial-gradient(circle at 80% 70%,#ff6a3d66,transparent 42%),radial-gradient(circle at 65% 8%,#ffe24d88,transparent 38%),radial-gradient(circle at 10% 85%,#ff4d6d44,transparent 40%);animation:glow 16s ease-in-out infinite alternate;will-change:transform}
+@keyframes glow{from{transform:translate(-5%,-4%) scale(1)}to{transform:translate(5%,4%) scale(1.18)}}
+#fx{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:.42}
+#fx span{position:absolute;bottom:-70px;animation:rise linear infinite;filter:drop-shadow(0 6px 4px #0003)}
+@keyframes rise{from{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(calc(var(--dx)*.5),-65vh,0) rotate(calc(var(--r)*.5))}to{transform:translate3d(var(--dx),-130vh,0) rotate(var(--r))}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body::after{opacity:.3}:root:not([data-theme=light]) #fx{opacity:.25}}
+@media(prefers-reduced-motion:reduce){body::before,body::after,#fx span,.fl{animation:none!important}#fx{display:none}}
 </style></head><body>
 <header><b>🏠 Otbasy Dukeni</b><input id="sq" placeholder="Іздеу / Поиск" oninput="S.q=this.value;S.cat='all';if(S.v!='cat')go('cat');else q()"><button class="lg" onclick="setLang()" id="lb"></button></header>
 <main id="app"></main><nav id="nav"></nav><div id="toast"></div>
@@ -81,6 +91,7 @@ const SELLER='77071657417',DEV='77081241853',ROLE={[SELLER]:'s',[DEV]:'d'};
 const IC={food:'M12 7c-3-2-7 0-7 5s3 9 7 9 7-4 7-9-4-7-7-5zM12 7c0-2 1-4 3-4',clean:'M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z',home:'M3 11l9-8 9 8v10H3zM9 21v-6h6v6',furn:'M4 11V8a3 3 0 013-3h10a3 3 0 013 3v3M2 13a2 2 0 014 0v3h12v-3a2 2 0 014 0v6H2z',tech:'M3 5h18v12H3zM8 21h8M12 17v4',dish:'M4 8h13v6a5 5 0 01-5 5H9a5 5 0 01-5-5zM17 10h2a2 2 0 010 4h-2M7 3v2M11 3v2',tools:'M14 6a4 4 0 005 5l-9 9a2 2 0 01-3-3l9-9a4 4 0 00-2-2z',garden:'M5 19c0-9 5-14 15-14 0 10-5 15-14 15M5 19l7-7',kids:'M12 3a9 9 0 100 18 9 9 0 000-18zM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01',beauty:'M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z',pets:'M12 20c-3 0-5-2-5-4s3-4 5-4 5 2 5 4-2 4-5 4zM6 10h.01M10 6h.01M14 6h.01M18 10h.01',stat:'M4 20l1-4L16 5l3 3L8 19z',auto:'M3 14l2-6h14l2 6v4H3zM7 18v2M17 18v2',pharm:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',wear:'M8 3l-5 4 3 3 2-1v12h8V9l2 1 3-3-5-4a4 4 0 01-8 0z',gift:'M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9S8 9 8 6a2 2 0 014 0 2 2 0 014 0c0 3-4 3-4 3z',cart:'M3 4h3l2 11h10l2-8H7M9 20h.01M17 20h.01',user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24"><path d="${IC[n]}"/></svg>`;
 (function(){const L=['food','clean','home','furn','tech','dish','tools','garden','kids','beauty','pets','stat','auto','pharm','wear','gift'],R=[-14,10,-6,18,8,-18,12,-8,16,-12,6,-20,10,-4,14,-10];let g='';L.forEach((k,i)=>{const r=i/4|0,x=(i%4)*80+(r%2?38:8),y=r*80+8;g+=`<g transform="translate(${x} ${y}) rotate(${R[i]} 20 20) scale(1.7)"><path d="${IC[k]}"/></g>`});const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320"><g fill="none" stroke="#d2461f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${g}</g></svg>`;document.documentElement.style.setProperty('--tile',`url("data:image/svg+xml,${encodeURIComponent(svg)}")`)})();
+(function(){const em=['🍎','🎁','🧺','🛒','⭐','🧴','🍞','🧸','🌿','🎈','🥛','🍋','🧼','💛'],f=document.createElement('div');f.id='fx';let h='';for(let i=0;i<16;i++){const d=16+Math.random()*18;h+=`<span style="left:${(Math.random()*96).toFixed(1)}%;font-size:${(22+Math.random()*26).toFixed(0)}px;animation-duration:${d.toFixed(1)}s;animation-delay:${(-Math.random()*d).toFixed(1)}s;--dx:${(Math.random()*160-80).toFixed(0)}px;--r:${(Math.random()*120-60).toFixed(0)}deg">${em[i%em.length]}</span>`}f.innerHTML=h;document.body.prepend(f)})();
 const EM={food:'🍎',clean:'🧴',home:'🛋️',furn:'🪑',tech:'📺',dish:'🍳',tools:'🔧',garden:'🌿',kids:'🧸',beauty:'💄',pets:'🐾',stat:'✏️',auto:'🚗',pharm:'💊',wear:'👕',gift:'🎁'};
 const ci=id=>db.ci&&db.ci[id]?`<img src="${db.ci[id]}" alt="">`:EM[id];
 async function setCi(id,d){db.ci=db.ci||{};try{if(SRV()){db.ci[id]=await up(d);await OD.upsert('settings',{key:'ci',value:db.ci},'key')}else{db.ci[id]=d;sav()}render()}catch(e){syncErr(e)}}
