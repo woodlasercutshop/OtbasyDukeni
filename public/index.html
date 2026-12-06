@@ -2,6 +2,7 @@
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#e2432f"><title>Otbasy Dukeni</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json"><script src="config.js"></script><script src="api.js"></script><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
@@ -39,7 +40,35 @@ nav a svg{display:block;margin:0 auto 2px}.bd{position:absolute;top:2px;left:55%
 .rv{columns:2;gap:8px}.rv .box{break-inside:avoid}.rv img{width:100%;border-radius:10px}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:20px;display:none;z-index:9}
 .mu{color:var(--mu);font-size:13px}.pre{white-space:pre-line}
-.ph span{position:relative;z-index:1;filter:drop-shadow(0 9px 6px #0005);transform:scale(1.08)}.ph::after{content:'';position:absolute;bottom:11%;left:25%;width:50%;height:8%;border-radius:50%;background:#0003;filter:blur(5px)}body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--tile) 0 0/320px 320px;opacity:.17}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body::before{opacity:.09}}</style></head><body>
+.ph span{position:relative;z-index:1;filter:drop-shadow(0 9px 6px #0005);transform:scale(1.08)}.ph::after{content:'';position:absolute;bottom:11%;left:25%;width:50%;height:8%;border-radius:50%;background:#0003;filter:blur(5px)}body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--tile) 0 0/320px 320px;opacity:.17}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body::before{opacity:.09}}
+body{font-family:'Nunito',system-ui,sans-serif;font-weight:600;padding-bottom:100px}
+:root{--pg:linear-gradient(180deg,#ffee8a 0,#ffcf9a 45%,#ffb5a8 100%)}
+header{border-radius:0 0 24px 24px;box-shadow:0 8px 20px #e2432f55;padding:12px}
+header b{font-size:19px;font-weight:900}header input{border-radius:22px;border:0;box-shadow:inset 0 2px 4px #0002;padding:11px 16px}
+h2{display:flex;align-items:center;gap:8px;font-weight:900;font-size:20px}h2::before{content:'';width:6px;height:22px;border-radius:4px;background:linear-gradient(180deg,#ffd23f,#e2432f)}
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:22px 18px;color:#fff;background:linear-gradient(180deg,#ffd23f 0,#ff8a3d 50%,#e2432f 100%);box-shadow:0 12px 26px #e2432f55;text-shadow:0 1px 3px #0005}
+.hero small{font-weight:800;opacity:.95}.hero h1{margin:4px 0 6px;font-size:28px;line-height:1.1;font-weight:900;max-width:72%}.hero p{margin:0 0 14px;max-width:72%;font-size:14px}
+.hero .bt{text-shadow:none;width:auto}.bt.wh{background:#fff;color:#d93a2b}.bt.ol{background:#fff3;border:2px solid #fff;color:#fff;text-shadow:0 1px 2px #0004}
+.fl{position:absolute;font-size:46px;filter:drop-shadow(0 7px 5px #0004);animation:fl 4s ease-in-out infinite}.f1{right:12px;top:10px}.f2{right:62px;bottom:8px;font-size:40px;animation-delay:.6s}.f3{right:6px;bottom:44px;font-size:38px;animation-delay:1.2s}.f4{right:92px;top:6px;font-size:30px;animation-delay:1.8s}
+@keyframes fl{50%{transform:translateY(-8px) rotate(7deg)}}
+.perk{display:flex;gap:8px;overflow-x:auto;margin:14px 0 4px;padding-bottom:6px}.perk span{white-space:nowrap;background:#fff;border-radius:20px;padding:8px 14px;font-weight:800;font-size:13px;box-shadow:0 4px 10px #b8432b30}
+.ct{border:0;border-radius:20px;font-weight:800;box-shadow:0 6px 14px #b8432b28}
+.ct i{background:linear-gradient(180deg,#fff 0,var(--c1,#fff0b0) 35%,var(--c2,#ff8a5c) 100%);box-shadow:0 5px 0 color-mix(in srgb,var(--c2,#c2431f) 65%,#000),0 9px 12px #0004,inset 0 2px 3px #fffc}
+.ct:active i{box-shadow:0 1px 0 color-mix(in srgb,var(--c2,#c2431f) 65%,#000),0 3px 6px #0004,inset 0 2px 3px #fffc}
+.card{border:0;border-radius:20px;padding:8px;box-shadow:0 8px 18px #b8432b30;transition:transform .15s}.card:active{transform:scale(.97)}
+.card b{display:block;margin-top:6px;font-weight:800;line-height:1.2}.card img,.card .ph{border-radius:14px}
+.pr{color:#d93a2b;font-weight:900;font-size:17px}.tg{background:linear-gradient(180deg,#ff7a45,#d9201a);box-shadow:0 3px 7px #0005;border-radius:10px;font-size:12px}
+.card .bt.s{border-radius:12px;font-weight:800}
+.pm{border-radius:22px;box-shadow:0 10px 22px #e2432f40}.chip{font-weight:800;box-shadow:0 3px 8px #b8432b20;border:0}
+.chip.on{background:linear-gradient(180deg,#ffb92e,#e2432f);color:#fff}
+.bt{box-shadow:0 4px 0 #a82a1c,0 8px 14px #e2432f55;font-weight:800;border-radius:14px}.bt:active{transform:translateY(3px);box-shadow:0 1px 0 #a82a1c}
+.bt.g,.bt.wh,.bt.ol{box-shadow:0 3px 8px #0002}.bt.g:active{transform:none}
+.box{border:0;border-radius:18px;box-shadow:0 6px 16px #b8432b22}
+nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:4px 4px 0;border:0;border-radius:24px;box-shadow:0 10px 28px #0005}
+nav a{border-radius:18px;margin:0 2px 4px;padding:7px 2px;font-weight:800}
+nav a.on{color:#fff;background:linear-gradient(180deg,#ffb92e,#e2432f);box-shadow:0 4px 10px #e2432f66}
+#toast{bottom:112px;border-radius:16px;font-weight:700}
+</style></head><body>
 <header><b>🏠 Otbasy Dukeni</b><input id="sq" placeholder="Іздеу / Поиск" oninput="S.q=this.value;S.cat='all';if(S.v!='cat')go('cat');else q()"><button class="lg" onclick="setLang()" id="lb"></button></header>
 <main id="app"></main><nav id="nav"></nav><div id="toast"></div>
 <script>
@@ -89,6 +118,7 @@ const PAL={food:['#fff3c4','#ffb347'],clean:['#d9f3ff','#6bb8ff'],home:['#ffe3ec
 const PH=(c,e)=>{const a=PAL[c]||['#fff3c4','#ffb347'];return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="g" cx=".3" cy=".22" r="1"><stop offset="0" stop-color="#fff"/><stop offset=".38" stop-color="${a[0]}"/><stop offset="1" stop-color="${a[1]}"/></radialGradient></defs><rect width="100" height="100" fill="url(#g)"/><ellipse cx="50" cy="80" rx="22" ry="4" fill="#0003"/><text x="50" y="66" font-size="48" text-anchor="middle">${e||'📦'}</text></svg>`)};
 const pim=(o,c='')=>{if(o.img)return `<img class="${c}" src="${E(o.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-c="${o.c||''}" data-e="${o.e||''}" onerror="this.onerror=null;this.src=PH(this.dataset.c,this.dataset.e)">`;const a=PAL[o.c];return `<div class="ph ${c}"${a?` style="background:radial-gradient(circle at 30% 22%,#fff 0,${a[0]} 38%,${a[1]} 100%)"`:''}><span>${o.e||'📦'}</span></div>`};
 const card=p=>{const sl=p.op>p.p;return `<div class="card" onclick="go('prod',${p.id})"><div class="im">${pim(p)}${sl?`<span class="tg">-${Math.round((1-p.p/p.op)*100)}%</span>`:''}${p.nw?`<span class="tg nw">${t('Новинка|Жаңа')}</span>`:''}</div><b>${E(nm(p))}</b><div class="r">★ ${p.r||'–'}</div><div class="pr">${m(p.p)}${sl?` <s class="mu" style="font-weight:400;font-size:12px">${m(p.op)}</s>`:''}</div><button class="bt s" onclick="event.stopPropagation();add(${p.id})">${t('В корзину|Себетке')}</button></div>`};
+const hero=()=>`<div class="hero"><small>${t('Добро пожаловать|Қош келдіңіз')}</small><h1>${t('Всё для дома и семьи|Үй мен отбасыға бәрі')}</h1><p>${t('Продукты, товары для дома и подарки. Самовывоз из магазина, оплата через Kaspi.|Азық-түлік, үй тауарлары және сыйлықтар. Дүкеннен өзі алып кету, Kaspi арқылы төлем.')}</p><div class="row" style="justify-content:flex-start;gap:8px"><button class="bt wh" onclick="S.cat='all';go('cat')">${t('Каталог|Каталог')}</button><button class="bt ol" onclick="go('fest')">🎁 ${t('К празднику|Мерекеге')}</button></div><span class="fl f1">🍎</span><span class="fl f2">🎁</span><span class="fl f3">🧺</span><span class="fl f4">⭐</span></div><div class="perk"><span>🏬 ${t('Самовывоз|Өзі алып кету')}</span><span>💳 Kaspi Gold</span><span>🎁 ${t('Подарки|Сыйлықтар')}</span><span>⭐ ${t('Качество|Сапа')}</span></div>`;
 const sec=(h,a)=>a.length?`<h2>${t(h)}</h2><div class="sl">${a.map(p=>`<div style="min-width:160px;max-width:160px">${card(p)}</div>`).join('')}</div>`:'';
 function add(id){const p=db.p.find(x=>x.id==id);const l=cart.find(x=>x.id==id);if((l?l.n:0)>=p.q)return toast(t('Нет в наличии|Қоймада жоқ'));l?l.n++:cart.push({id,n:1});sv('cart',cart);render();toast('✓ '+t('Добавлено|Қосылды'))}
 function promos(){return `<div class="sl">${db.promos.map(x=>`<div class="pm ${x.kind=='ad'?'ad':''}">${pim(x,'')}<div><small>${x.kind=='ad'?t('Реклама|Жарнама'):x.kind=='news'?t('Объявление|Хабарландыру'):t('Акция|Акция')}</small><br><b>${E(tx(x))}</b><br><small>${E(x.x&&x.x.includes('|')?t(x.x):x.x)}</small></div></div>`).join('')}</div>`}
@@ -96,7 +126,7 @@ const list=()=>{const q=S.q.toLowerCase();const r=db.p.filter(p=>(S.cat=='all'||
 const q=()=>$('#list').innerHTML=list();
 function stars(){return ''}
 const V={
-home:()=>`${promos()}<h2>${t('Категории|Санаттар')}</h2><div class="cats">${CATS.map(c=>`<div class="ct" onclick="${c.id=='gift'?`go('fest')`:`S.cat='${c.id}';go('cat')`}"><i>${ci(c.id)}</i>${t(c.n)}</div>`).join('')}</div>${sec('🔥 Акции: скидки|🔥 Акциялар: жеңілдіктер',db.p.filter(p=>p.op>p.p))}${sec('✨ Новинки|✨ Жаңалықтар',db.p.filter(p=>p.nw))}<h2>${t('Популярное|Танымал')}</h2><div class="grid">${db.p.slice(0,8).map(card).join('')}</div>`,
+home:()=>`${hero()}${promos()}<h2>${t('Категории|Санаттар')}</h2><div class="cats">${CATS.map(c=>`<div class="ct" onclick="${c.id=='gift'?`go('fest')`:`S.cat='${c.id}';go('cat')`}"><i style="--c1:${(PAL[c.id]||[])[0]||'#ffd34d'};--c2:${(PAL[c.id]||[])[1]||'#ff8a5c'}">${ci(c.id)}</i>${t(c.n)}</div>`).join('')}</div>${sec('🔥 Акции: скидки|🔥 Акциялар: жеңілдіктер',db.p.filter(p=>p.op>p.p))}${sec('✨ Новинки|✨ Жаңалықтар',db.p.filter(p=>p.nw))}<h2>${t('Популярное|Танымал')}</h2><div class="grid">${db.p.slice(0,8).map(card).join('')}</div>`,
 cat:()=>`<div class="chips"><span class="chip ${S.cat=='all'?'on':''}" onclick="S.cat='all';render()">${t('Все|Барлығы')}</span>${CATS.map(c=>`<span class="chip ${S.cat==c.id?'on':''}" onclick="S.cat='${c.id}';render()">${t(c.n)}</span>`).join('')}</div><div class="grid" id="list">${list()}</div>`,
 prod:()=>{const p=db.p.find(x=>x.id==S.a);if(!p)return '';return `<button class="bt g" onclick="go('cat')">← ${t('Назад|Артқа')}</button><div style="margin-top:8px">${pim(p,'big')}</div>${p.cr?`<div class="mu" style="font-size:11px">Фото: ${E(p.cr)} / Unsplash</div>`:''}<h2>${E(nm(p))}</h2><div class="row"><span class="pr" style="font-size:24px">${m(p.p)}${p.op>p.p?` <s class="mu" style="font-size:15px;font-weight:400">${m(p.op)}</s> <span class="tg" style="position:static">-${Math.round((1-p.p/p.op)*100)}%</span>`:''}</span><span class="r">★ ${p.r||'–'}</span></div><p class="mu">${p.q>0?t('В наличии: |Қоймада: ')+p.q:t('Нет в наличии|Қоймада жоқ')}</p><p class="pre">${E(p.d)}</p><div class="box"><b>${t('Характеристики|Сипаттамасы')}</b><p class="pre mu">${E(p.sp)}</p></div><button class="bt w" onclick="add(${p.id})" ${p.q>0?'':'disabled'}>${t('В корзину|Себетке салу')}</button>`},
 cart:()=>{if(!cart.length)return `<p class="mu">${t('Корзина пуста|Себет бос')}</p>`;let tot=0;const rows=cart.map(l=>{const p=db.p.find(x=>x.id==l.id);if(!p)return '';tot+=p.p*l.n;return `<div class="box row"><div class="row" style="justify-content:flex-start">${pim(p,'th')}<div><b>${E(nm(p))}</b><br>${m(p.p)}</div></div><div class="row"><button class="bt g" onclick="qty(${p.id},-1)">−</button>${l.n}<button class="bt g" onclick="qty(${p.id},1)">+</button></div></div>`}).join('');return `<h2>${t('Корзина|Себет')}</h2>${rows}<div class="row"><b>${t('Итого|Барлығы')}</b><span class="pr" style="font-size:22px">${m(tot)}</span></div><button class="bt w" onclick="checkout()">${t('Оформить и оплатить|Рәсімдеу және төлеу')}</button>`},
