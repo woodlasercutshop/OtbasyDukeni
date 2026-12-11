@@ -124,15 +124,15 @@ function ld(k,d){try{const v=localStorage.getItem('od_'+k);return v?JSON.parse(v
 function sv(k,v){try{localStorage.setItem('od_'+k,JSON.stringify(v))}catch(e){toast(t('Память заполнена|Жад толы'))}}
 let lang=ld('lang','ru');const t=s=>s.split('|')[lang=='kk'?1:0]||s;
 const SELLER='77071657417',DEV='77081241853',ROLE={[SELLER]:'s',[DEV]:'d'};
-const IC={food:'M12 7c-3-2-7 0-7 5s3 9 7 9 7-4 7-9-4-7-7-5zM12 7c0-2 1-4 3-4',clean:'M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z',home:'M3 11l9-8 9 8v10H3zM9 21v-6h6v6',furn:'M4 11V8a3 3 0 013-3h10a3 3 0 013 3v3M2 13a2 2 0 014 0v3h12v-3a2 2 0 014 0v6H2z',tech:'M3 5h18v12H3zM8 21h8M12 17v4',dish:'M4 8h13v6a5 5 0 01-5 5H9a5 5 0 01-5-5zM17 10h2a2 2 0 010 4h-2M7 3v2M11 3v2',tools:'M14 6a4 4 0 005 5l-9 9a2 2 0 01-3-3l9-9a4 4 0 00-2-2z',garden:'M5 19c0-9 5-14 15-14 0 10-5 15-14 15M5 19l7-7',kids:'M12 3a9 9 0 100 18 9 9 0 000-18zM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01',beauty:'M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z',pets:'M12 20c-3 0-5-2-5-4s3-4 5-4 5 2 5 4-2 4-5 4zM6 10h.01M10 6h.01M14 6h.01M18 10h.01',stat:'M4 20l1-4L16 5l3 3L8 19z',auto:'M3 14l2-6h14l2 6v4H3zM7 18v2M17 18v2',pharm:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',wear:'M8 3l-5 4 3 3 2-1v12h8V9l2 1 3-3-5-4a4 4 0 01-8 0z',gift:'M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9S8 9 8 6a2 2 0 014 0 2 2 0 014 0c0 3-4 3-4 3z',cart:'M3 4h3l2 11h10l2-8H7M9 20h.01M17 20h.01',user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'};
+const IC={food:'M12 7c-3-2-7 0-7 5s3 9 7 9 7-4 7-9-4-7-7-5zM12 7c0-2 1-4 3-4',clean:'M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z',home:'M3 11l9-8 9 8v10H3zM9 21v-6h6v6',furn:'M4 11V8a3 3 0 013-3h10a3 3 0 013 3v3M2 13a2 2 0 014 0v3h12v-3a2 2 0 014 0v6H2z',tech:'M3 5h18v12H3zM8 21h8M12 17v4',pc:'M5 5h14v10H5zM2 19h20M9 19h6',dish:'M4 8h13v6a5 5 0 01-5 5H9a5 5 0 01-5-5zM17 10h2a2 2 0 010 4h-2M7 3v2M11 3v2',tools:'M14 6a4 4 0 005 5l-9 9a2 2 0 01-3-3l9-9a4 4 0 00-2-2z',garden:'M5 19c0-9 5-14 15-14 0 10-5 15-14 15M5 19l7-7',kids:'M12 3a9 9 0 100 18 9 9 0 000-18zM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01',beauty:'M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z',pets:'M12 20c-3 0-5-2-5-4s3-4 5-4 5 2 5 4-2 4-5 4zM6 10h.01M10 6h.01M14 6h.01M18 10h.01',stat:'M4 20l1-4L16 5l3 3L8 19z',auto:'M3 14l2-6h14l2 6v4H3zM7 18v2M17 18v2',pharm:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',wear:'M8 3l-5 4 3 3 2-1v12h8V9l2 1 3-3-5-4a4 4 0 01-8 0z',gift:'M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9S8 9 8 6a2 2 0 014 0 2 2 0 014 0c0 3-4 3-4 3z',cart:'M3 4h3l2 11h10l2-8H7M9 20h.01M17 20h.01',user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'};
 IC.ord='M9 4h6v3H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4';IC.req='M12 12a4 4 0 100-8 4 4 0 000 8zM3 21c0-4 4-6 9-6M18 14v6M15 17h6';
 const ic=n=>`<svg class="i" viewBox="0 0 24 24"><path d="${IC[n]}"/></svg>`;
 (function(){const L=['food','clean','home','furn','tech','dish','tools','garden','kids','beauty','pets','stat','auto','pharm','wear','gift'],R=[-14,10,-6,18,8,-18,12,-8,16,-12,6,-20,10,-4,14,-10];let g='';L.forEach((k,i)=>{const r=i/4|0,x=(i%4)*80+(r%2?38:8),y=r*80+8;g+=`<g transform="translate(${x} ${y}) rotate(${R[i]} 20 20) scale(1.7)"><path d="${IC[k]}"/></g>`});const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320"><g fill="none" stroke="#3b9fd6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${g}</g></svg>`;document.documentElement.style.setProperty('--tile',`url("data:image/svg+xml,${encodeURIComponent(svg)}")`)})();
 (function(){const em=['❄️','❄️','🎄','❄️','⛄','❄️','🎁','❄️','⭐','🔔','❄️','🧦','🎅','❄️'],f=document.createElement('div');f.id='fx';let h='';for(let i=0;i<26;i++){const d=16+Math.random()*18;h+=`<span style="left:${(Math.random()*96).toFixed(1)}%;font-size:${(22+Math.random()*26).toFixed(0)}px;animation-duration:${d.toFixed(1)}s;animation-delay:${(-Math.random()*d).toFixed(1)}s;--dx:${(Math.random()*160-80).toFixed(0)}px;--r:${(Math.random()*120-60).toFixed(0)}deg">${em[i%em.length]}</span>`}f.innerHTML=h;document.body.prepend(f)})();
-const EM={food:'🍎',clean:'🧴',home:'🛋️',furn:'🪑',tech:'📺',dish:'🍳',tools:'🔧',garden:'🌿',kids:'🧸',beauty:'💄',pets:'🐾',stat:'✏️',auto:'🚗',pharm:'💊',wear:'👕',gift:'🎁'};
+const EM={food:'🍎',clean:'🧴',home:'🛋️',furn:'🪑',tech:'📺',pc:'💻',dish:'🍳',tools:'🔧',garden:'🌿',kids:'🧸',beauty:'💄',pets:'🐾',stat:'✏️',auto:'🚗',pharm:'💊',wear:'👕',gift:'🎁'};
 const ci=id=>db.ci&&db.ci[id]?`<img src="${db.ci[id]}" alt="">`:EM[id];
 async function setCi(id,d){db.ci=db.ci||{};try{if(SRV()){db.ci[id]=await up(d);await OD.upsert('settings',{key:'ci',value:db.ci},'key')}else{db.ci[id]=d;sav()}render()}catch(e){syncErr(e)}}
-const CATS=[['food','Продукты питания|Азық-түлік'],['clean','Бытовая химия|Тұрмыстық химия'],['home','Товары для дома|Үй тауарлары'],['furn','Мебель|Жиһаз'],['tech','Бытовая техника|Тұрмыстық техника'],['dish','Посуда|Ыдыс-аяқ'],['tools','Ремонт и инструменты|Жөндеу, құралдар'],['garden','Сад и дача|Бақ және саяжай'],['kids','Детям|Балаларға'],['beauty','Красота и здоровье|Сұлулық, денсаулық'],['pets','Зоотовары|Зоотауарлар'],['stat','Канцтовары|Кеңсе тауарлары'],['auto','Автотовары|Автотауарлар'],['pharm','Аптека|Дәріхана'],['wear','Одежда и обувь|Киім, аяқ киім'],['gift','К празднику|Мерекеге']].map(([id,n])=>({id,n}));
+const CATS=[['food','Продукты питания|Азық-түлік'],['clean','Бытовая химия|Тұрмыстық химия'],['home','Товары для дома|Үй тауарлары'],['furn','Мебель|Жиһаз'],['tech','Бытовая техника|Тұрмыстық техника'],['pc','Компьютерное оборудование|Компьютерлік жабдықтар'],['dish','Посуда|Ыдыс-аяқ'],['tools','Ремонт и инструменты|Жөндеу, құралдар'],['garden','Сад и дача|Бақ және саяжай'],['kids','Детям|Балаларға'],['beauty','Красота и здоровье|Сұлулық, денсаулық'],['pets','Зоотовары|Зоотауарлар'],['stat','Канцтовары|Кеңсе тауарлары'],['auto','Автотовары|Автотауарлар'],['pharm','Аптека|Дәріхана'],['wear','Одежда и обувь|Киім, аяқ киім'],['gift','К празднику|Мерекеге']].map(([id,n])=>({id,n}));
 const seed={p:[
 {id:1,img:'https://images.unsplash.com/photo-1625827626291-6fbd47a431ae?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=500&q=75',cr:'Wahaj Sufian',c:'food',n:'Рис 5 кг',k:'Күріш 5 кг',d:'Длиннозёрный рис высшего сорта.',sp:'Вес: 5 кг\nСрок хранения: 18 мес.',p:3900,op:4500,q:120,r:4.8,e:'🍚'},
 {id:2,c:'food',n:'Масло подсолнечное 1 л',k:'Күнбағыс майы 1 л',d:'Рафинированное масло.',sp:'Объём: 1 л',p:1100,nw:1,q:200,r:4.6,e:'🌻'},
@@ -167,7 +167,7 @@ try{history.replaceState({n:0,s:snap()},'')}catch(e){}
 const hash=async s=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('od'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return 'p'+s}};
 const normPh=s=>{let d=String(s).replace(/\D/g,'');if(d.length==11&&d[0]=='8')d='7'+d.slice(1);if(d.length==10)d='7'+d;return d};
 function pick(el,cb){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.7))};i.src=r.result};r.readAsDataURL(f)}
-const PAL={food:['#fff3c4','#ffb347'],clean:['#d9f3ff','#6bb8ff'],home:['#ffe3ec','#ff8fa8'],furn:['#f1e3d0','#c99a6b'],tech:['#e4e8ff','#7c8cff'],dish:['#ffe9d6','#ff9d6b'],tools:['#e6e9ec','#8a97a3'],garden:['#e3f7d3','#6cc46a'],kids:['#fff0c9','#ffb84d'],beauty:['#ffe0f0','#ff7fb5'],pets:['#f5e6d8','#c58f5e'],stat:['#e8f0ff','#6d9bff'],auto:['#e3e8ee','#6f7f93'],pharm:['#dff7ee','#4cc9a0'],wear:['#ece4ff','#9b7bff'],gift:['#ffe1e1','#ff6b6b']};
+const PAL={food:['#fff3c4','#ffb347'],clean:['#d9f3ff','#6bb8ff'],home:['#ffe3ec','#ff8fa8'],furn:['#f1e3d0','#c99a6b'],tech:['#e4e8ff','#7c8cff'],pc:['#dbe9ff','#4f8bff'],dish:['#ffe9d6','#ff9d6b'],tools:['#e6e9ec','#8a97a3'],garden:['#e3f7d3','#6cc46a'],kids:['#fff0c9','#ffb84d'],beauty:['#ffe0f0','#ff7fb5'],pets:['#f5e6d8','#c58f5e'],stat:['#e8f0ff','#6d9bff'],auto:['#e3e8ee','#6f7f93'],pharm:['#dff7ee','#4cc9a0'],wear:['#ece4ff','#9b7bff'],gift:['#ffe1e1','#ff6b6b']};
 const PH=(c,e)=>{const a=PAL[c]||['#fff3c4','#ffb347'];return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="g" cx=".3" cy=".22" r="1"><stop offset="0" stop-color="#fff"/><stop offset=".38" stop-color="${a[0]}"/><stop offset="1" stop-color="${a[1]}"/></radialGradient></defs><rect width="100" height="100" fill="url(#g)"/><ellipse cx="50" cy="80" rx="22" ry="4" fill="#0003"/><text x="50" y="66" font-size="48" text-anchor="middle">${e||'📦'}</text></svg>`)};
 const pim=(o,c='')=>{if(o.img)return `<img class="${c}" src="${E(o.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-c="${o.c||''}" data-e="${o.e||''}" onerror="this.onerror=null;this.src=PH(this.dataset.c,this.dataset.e)">`;const a=PAL[o.c];return `<div class="ph ${c}"${a?` style="background:radial-gradient(circle at 30% 22%,#fff 0,${a[0]} 38%,${a[1]} 100%)"`:''}><span>${o.e||'📦'}</span></div>`};
 const card=p=>{const sl=p.op>p.p;return `<div class="card" onclick="go('prod',${p.id})"><div class="im">${pim(p)}${sl?`<span class="tg">-${Math.round((1-p.p/p.op)*100)}%</span>`:''}${p.nw?`<span class="tg nw">${t('Новинка|Жаңа')}</span>`:''}</div><b>${E(nm(p))}</b><div class="r">★ ${p.r||'–'}</div><div class="pr">${m(p.p)}${sl?` <s class="mu" style="font-weight:400;font-size:12px">${m(p.op)}</s>`:''}</div><button class="bt s" onclick="event.stopPropagation();add(${p.id})">${t('В корзину|Себетке')}</button></div>`};
@@ -389,6 +389,38 @@ washing machine|Стиральная машина|Кір жуғыш машина
 refrigerator|Холодильник|Тоңазытқыш|tech|Объём;Класс
 air fryer|Аэрогриль|Аэрогриль|tech|Объём;Мощность
 rice cooker|Мультиварка|Мультипісіргіш|tech|Объём;Мощность
+laptop computer|Ноутбук|Ноутбук|pc|Диагональ экрана;Процессор;Оперативная память;Накопитель;Видеокарта;Операционная система
+desktop computer|Компьютер (системный блок)|Компьютер (жүйелік блок)|pc|Процессор;Оперативная память;Накопитель;Видеокарта;Тип корпуса
+all-in-one computer|Моноблок|Моноблок|pc|Диагональ экрана;Процессор;Оперативная память;Накопитель
+tablet computer|Планшет|Планшет|pc|Диагональ экрана;Память;Оперативная память;Операционная система;Связь (Wi-Fi / LTE)
+smartphone|Смартфон|Смартфон|pc|Диагональ экрана;Память;Оперативная память;Основная камера;Аккумулятор;Операционная система
+mobile phone with buttons|Кнопочный телефон|Батырмалы телефон|pc|Стандарт связи;Аккумулятор;Количество SIM
+smartwatch|Смарт-часы|Смарт-сағат|pc|Диагональ экрана;Совместимость;Аккумулятор
+laser printer|Принтер|Принтер|pc|Тип печати;Формат;Скорость печати;Интерфейсы
+multifunction printer scanner copier|МФУ|КФҚ (көпфункциялы құрылғы)|pc|Функции;Тип печати;Формат;Интерфейсы
+document scanner|Сканер|Сканер|pc|Разрешение;Формат;Интерфейс
+printer ink cartridge|Картридж|Картридж|pc|Цвет;Совместимость;Ресурс печати
+computer monitor|Монитор|Монитор|pc|Диагональ;Разрешение;Тип матрицы;Частота обновления
+computer keyboard|Клавиатура|Пернетақта|pc|Тип подключения;Тип клавиш;Раскладка
+computer mouse|Мышь компьютерная|Компьютер тінтуірі|pc|Тип подключения;Разрешение (dpi);Количество кнопок
+headphones|Наушники|Құлаққап|pc|Тип;Подключение;Микрофон
+webcam|Веб-камера|Веб-камера|pc|Разрешение;Подключение
+wifi router|Wi-Fi роутер|Wi-Fi роутер|pc|Стандарт Wi-Fi;Скорость;Количество портов
+usb flash drive|USB-флешка|USB-флешка|pc|Объём;Интерфейс
+external hard drive|Внешний жёсткий диск|Сыртқы қатты диск|pc|Объём;Интерфейс;Размер
+solid state drive ssd|SSD-накопитель|SSD-жинақтағыш|pc|Объём;Интерфейс;Форм-фактор
+ram memory module|Оперативная память|Жедел жад|pc|Объём;Тип памяти;Частота
+graphics card gpu|Видеокарта|Бейнекарта|pc|Графический чип;Объём видеопамяти;Интерфейс
+motherboard|Материнская плата|Аналық плата|pc|Сокет;Чипсет;Форм-фактор;Тип памяти
+cpu processor chip|Процессор|Процессор|pc|Сокет;Количество ядер;Тактовая частота
+computer power supply unit|Блок питания|Қуат блогы|pc|Мощность;Сертификат 80 Plus;Форм-фактор
+computer case|Корпус для ПК|ДК корпусы|pc|Форм-фактор;Материал;Количество вентиляторов
+cpu cooler fan|Кулер для процессора|Процессор кулері|pc|Тип;Сокеты;Уровень шума
+uninterruptible power supply ups|ИБП (источник бесперебойного питания)|ҮҚК (үздіксіз қуат көзі)|pc|Мощность;Время работы;Количество розеток
+projector|Проектор|Проектор|pc|Яркость;Разрешение;Интерфейсы
+power bank|Внешний аккумулятор (powerbank)|Сыртқы аккумулятор (powerbank)|pc|Ёмкость;Количество портов;Мощность зарядки
+phone charger and cable|Зарядное устройство и кабель|Зарядтағыш және кабель|pc|Тип разъёма;Длина кабеля;Мощность
+laptop bag|Сумка для ноутбука|Ноутбук сөмкесі|pc|Диагональ;Материал
 frying pan|Сковорода|Табаға|dish|Диаметр;Покрытие
 cookware pot set|Набор кастрюль|Кәстрөл жиынтығы|dish|Предметов;Объём
 dinner plates set|Набор тарелок|Тәрелке жиынтығы|dish|Предметов
