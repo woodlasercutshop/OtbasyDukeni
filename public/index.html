@@ -105,9 +105,18 @@ nav a.on{background:linear-gradient(180deg,#ff5a6a,#d6202f);box-shadow:0 4px 10p
 body::after{background:radial-gradient(circle at 20% 25%,#fffc,transparent 38%),radial-gradient(circle at 80% 70%,#ff5a6a33,transparent 42%),radial-gradient(circle at 65% 8%,#bfe9ffaa,transparent 38%),radial-gradient(circle at 10% 85%,#2fa86a33,transparent 40%)}
 #fx{opacity:.85}#fx span{bottom:auto;top:-70px;animation-name:fall;filter:drop-shadow(0 3px 3px #2b78a855)}
 @keyframes fall{from{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(calc(var(--dx)*.5),58vh,0) rotate(calc(var(--r)*.5))}to{transform:translate3d(var(--dx),118vh,0) rotate(var(--r))}}
+
+#dr{position:fixed;inset:0;z-index:30;visibility:hidden}#dr.on{visibility:visible}
+#drb{position:absolute;inset:0;background:#2b78a855;opacity:0;transition:opacity .2s}#dr.on #drb{opacity:1}
+#drp{position:absolute;left:0;top:0;bottom:0;width:270px;max-width:84vw;background:linear-gradient(180deg,#fff,#eaf8ff);border-radius:0 26px 26px 0;box-shadow:10px 0 30px #2b78a855;transform:translateX(-104%);transition:transform .25s;padding:calc(16px + env(safe-area-inset-top,0px)) 12px 16px;overflow:auto}
+#dr.on #drp{transform:none}.drh{padding:6px 10px 14px;border-bottom:2px solid #cfe5f3;margin-bottom:8px}.drh b{font-size:20px;color:var(--ac)}
+.di{display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:16px;font-weight:800;cursor:pointer;margin:3px 0}.di:active{background:#d6f0ff}
+.di.on{background:linear-gradient(180deg,#ff5a6a,#d6202f);color:#fff;box-shadow:0 4px 10px #d6202f55}
+.bd2{background:#d6202f;color:#fff;border-radius:10px;padding:0 7px;font-size:11px;font-weight:800;display:inline-block;min-width:18px;text-align:center}.chip.on .bd2,.di.on .bd2{background:#fff;color:#d6202f}
+.chips.tabs{position:sticky;top:62px;z-index:4;padding:8px 2px;margin:8px -4px;background:linear-gradient(180deg,#e4f5ff 78%,#e4f5ff00)}
 </style></head><body>
 <header><b>🎄 Otbasy dukeni</b><input id="sq" placeholder="Іздеу / Поиск" oninput="S.q=this.value;S.cat='all';if(S.v!='cat')go('cat');else q()"><button class="lg" onclick="setLang()" id="lb"></button></header>
-<main id="app"></main><nav id="nav"></nav><div id="toast"></div>
+<main id="app"></main><nav id="nav"></nav><div id="dr"><div id="drb" onclick="drClose()"></div><aside id="drp"></aside></div><div id="toast"></div>
 <script>
 const $=s=>document.querySelector(s);
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -116,6 +125,7 @@ function sv(k,v){try{localStorage.setItem('od_'+k,JSON.stringify(v))}catch(e){to
 let lang=ld('lang','ru');const t=s=>s.split('|')[lang=='kk'?1:0]||s;
 const SELLER='77071657417',DEV='77081241853',ROLE={[SELLER]:'s',[DEV]:'d'};
 const IC={food:'M12 7c-3-2-7 0-7 5s3 9 7 9 7-4 7-9-4-7-7-5zM12 7c0-2 1-4 3-4',clean:'M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z',home:'M3 11l9-8 9 8v10H3zM9 21v-6h6v6',furn:'M4 11V8a3 3 0 013-3h10a3 3 0 013 3v3M2 13a2 2 0 014 0v3h12v-3a2 2 0 014 0v6H2z',tech:'M3 5h18v12H3zM8 21h8M12 17v4',dish:'M4 8h13v6a5 5 0 01-5 5H9a5 5 0 01-5-5zM17 10h2a2 2 0 010 4h-2M7 3v2M11 3v2',tools:'M14 6a4 4 0 005 5l-9 9a2 2 0 01-3-3l9-9a4 4 0 00-2-2z',garden:'M5 19c0-9 5-14 15-14 0 10-5 15-14 15M5 19l7-7',kids:'M12 3a9 9 0 100 18 9 9 0 000-18zM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01',beauty:'M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z',pets:'M12 20c-3 0-5-2-5-4s3-4 5-4 5 2 5 4-2 4-5 4zM6 10h.01M10 6h.01M14 6h.01M18 10h.01',stat:'M4 20l1-4L16 5l3 3L8 19z',auto:'M3 14l2-6h14l2 6v4H3zM7 18v2M17 18v2',pharm:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',wear:'M8 3l-5 4 3 3 2-1v12h8V9l2 1 3-3-5-4a4 4 0 01-8 0z',gift:'M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9S8 9 8 6a2 2 0 014 0 2 2 0 014 0c0 3-4 3-4 3z',cart:'M3 4h3l2 11h10l2-8H7M9 20h.01M17 20h.01',user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'};
+IC.ord='M9 4h6v3H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4';IC.req='M12 12a4 4 0 100-8 4 4 0 000 8zM3 21c0-4 4-6 9-6M18 14v6M15 17h6';
 const ic=n=>`<svg class="i" viewBox="0 0 24 24"><path d="${IC[n]}"/></svg>`;
 (function(){const L=['food','clean','home','furn','tech','dish','tools','garden','kids','beauty','pets','stat','auto','pharm','wear','gift'],R=[-14,10,-6,18,8,-18,12,-8,16,-12,6,-20,10,-4,14,-10];let g='';L.forEach((k,i)=>{const r=i/4|0,x=(i%4)*80+(r%2?38:8),y=r*80+8;g+=`<g transform="translate(${x} ${y}) rotate(${R[i]} 20 20) scale(1.7)"><path d="${IC[k]}"/></g>`});const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320"><g fill="none" stroke="#3b9fd6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${g}</g></svg>`;document.documentElement.style.setProperty('--tile',`url("data:image/svg+xml,${encodeURIComponent(svg)}")`)})();
 (function(){const em=['❄️','❄️','🎄','❄️','⛄','❄️','🎁','❄️','⭐','🔔','❄️','🧦','🎅','❄️'],f=document.createElement('div');f.id='fx';let h='';for(let i=0;i<26;i++){const d=16+Math.random()*18;h+=`<span style="left:${(Math.random()*96).toFixed(1)}%;font-size:${(22+Math.random()*26).toFixed(0)}px;animation-duration:${d.toFixed(1)}s;animation-delay:${(-Math.random()*d).toFixed(1)}s;--dx:${(Math.random()*160-80).toFixed(0)}px;--r:${(Math.random()*120-60).toFixed(0)}deg">${em[i%em.length]}</span>`}f.innerHTML=h;document.body.prepend(f)})();
@@ -156,7 +166,7 @@ addEventListener('popstate',e=>{const s=e.state&&e.state.s;if(!s)return;Object.a
 try{history.replaceState({n:0,s:snap()},'')}catch(e){}
 const hash=async s=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('od'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return 'p'+s}};
 const normPh=s=>{let d=String(s).replace(/\D/g,'');if(d.length==11&&d[0]=='8')d='7'+d.slice(1);if(d.length==10)d='7'+d;return d};
-function pick(el,cb){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.7))};i.src=r.result};r.readAsDataURL(f)}
+function pick(el,cb){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.7))};i.src=r.result};r.readAsDataURL(f)}
 const PAL={food:['#fff3c4','#ffb347'],clean:['#d9f3ff','#6bb8ff'],home:['#ffe3ec','#ff8fa8'],furn:['#f1e3d0','#c99a6b'],tech:['#e4e8ff','#7c8cff'],dish:['#ffe9d6','#ff9d6b'],tools:['#e6e9ec','#8a97a3'],garden:['#e3f7d3','#6cc46a'],kids:['#fff0c9','#ffb84d'],beauty:['#ffe0f0','#ff7fb5'],pets:['#f5e6d8','#c58f5e'],stat:['#e8f0ff','#6d9bff'],auto:['#e3e8ee','#6f7f93'],pharm:['#dff7ee','#4cc9a0'],wear:['#ece4ff','#9b7bff'],gift:['#ffe1e1','#ff6b6b']};
 const PH=(c,e)=>{const a=PAL[c]||['#fff3c4','#ffb347'];return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="g" cx=".3" cy=".22" r="1"><stop offset="0" stop-color="#fff"/><stop offset=".38" stop-color="${a[0]}"/><stop offset="1" stop-color="${a[1]}"/></radialGradient></defs><rect width="100" height="100" fill="url(#g)"/><ellipse cx="50" cy="80" rx="22" ry="4" fill="#0003"/><text x="50" y="66" font-size="48" text-anchor="middle">${e||'📦'}</text></svg>`)};
 const pim=(o,c='')=>{if(o.img)return `<img class="${c}" src="${E(o.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-c="${o.c||''}" data-e="${o.e||''}" onerror="this.onerror=null;this.src=PH(this.dataset.c,this.dataset.e)">`;const a=PAL[o.c];return `<div class="ph ${c}"${a?` style="background:radial-gradient(circle at 30% 22%,#fff 0,${a[0]} 38%,${a[1]} 100%)"`:''}><span>${o.e||'📦'}</span></div>`};
@@ -195,7 +205,14 @@ function doPhone(){const phone=normPh($('#ph').value);if(phone.length!=11)return
 function doCode(){if($('#cd').value.trim()!=S.pend.code)return toast(t('Неверный код|Код қате'));const{phone,name}=S.pend;if(!db.users.find(x=>x.phone==phone)){db.users.push({phone,name,date:new Date().toLocaleDateString('ru-RU')});sav()}sess={phone,name,role:'c'};sv('sess',sess);S.st='phone';render()}
 async function doPass(){const r=S.pend.role,h=await hash($('#pw').value),cur=db.pw[r]||await hash(r=='s'?'seller123':'dev123');if(h!=cur)return toast(t('Неверный пароль|Құпиясөз қате'));sess={phone:S.pend.phone,name:r=='s'?t('Продавец|Сатушы'):t('Разработчик|Әзірлеуші'),role:r};sv('sess',sess);S.st='phone';render()}
 /* Cabinet */
-function cabV(){const tabs=[['p','Товары|Тауарлар'],['a','Акции и реклама|Акция, жарнама'],['o','Заказы|Тапсырыстар'],['c','Категории (фото)|Санаттар (фото)'],['s','Пароль|Құпиясөз']];if(SRV())tabs.splice(2,0,['r','Заявки 2FA|2FA өтінімдері']);if(sess.role=='d')tabs.push(['u','Клиенты|Клиенттер']);const T=S.ct;let b='';
+let CT=[];
+const pendO=()=>(db.orders||[]).filter(o=>o.status=='Ожидает проверки оплаты').length,pendR=()=>(db.rq||[]).filter(r=>r.status=='pending').length,cnt=k=>k=='o'?pendO():k=='r'?pendR():0;
+const TI={p:'📦',a:'📣',o:'🧾',r:'🔔',c:'🖼️',s:'⚙️',u:'👥'};
+function drOpen(){const d=$('#dr');if(!d)return;$('#drp').innerHTML=`<div class="drh"><b>⚙ ${t('Кабинет|Кабинет')}</b><div class="mu">${sess&&sess.role=='d'?t('Разработчик|Әзірлеуші'):t('Продавец|Сатушы')} · +${E(sess?sess.phone:'')}</div></div>`+CT.map(([k,n])=>`<div class="di ${S.ct==k&&S.v=='cab'?'on':''}" onclick="drGo('${k}')"><span>${TI[k]||'•'}</span><span style="flex:1">${t(n)}</span>${cnt(k)?`<span class="bd2">${cnt(k)}</span>`:''}</div>`).join('')+`<div class="di" onclick="drClose();go('home')"><span>🏠</span><span>${t('В магазин|Дүкенге')}</span></div><div class="di" onclick="drClose();go('me')"><span>👤</span><span>${t('Профиль|Профиль')}</span></div><div class="di" onclick="logout()"><span>🚪</span><span>${t('Выйти|Шығу')}</span></div>`;d.classList.add('on')}
+function drClose(){const d=$('#dr');if(d)d.classList.remove('on')}
+function drGo(k){S.ct=k;drClose();if(S.v!='cab')go('cab');else render()}
+function logout(){sess=null;sv('sess',null);if(typeof OD!='undefined'&&OD.on)OD.signOut();db.orders=[];S.dro=0;drClose();go('me')}
+function cabV(){const tabs=[['p','Товары|Тауарлар'],['a','Акции и реклама|Акция, жарнама'],['o','Заказы|Тапсырыстар'],['c','Категории (фото)|Санаттар (фото)'],['s','Пароль|Құпиясөз']];if(SRV())tabs.splice(2,0,['r','Заявки 2FA|2FA өтінімдері']);if(sess.role=='d')tabs.push(['u','Клиенты|Клиенттер']);CT=tabs;const T=S.ct;let b='';if(!S.dro){S.dro=1;setTimeout(drOpen,200)}
 if(T=='p')b=`<button class="bt w" onclick="go('pf',0)">＋ ${t('Новый товар|Жаңа тауар')}</button>${SRV()&&!db.p.length?`<button class="bt g w" onclick="seedServer()">${t('Загрузить демо-товары на сервер|Демо тауарларды серверге жүктеу')}</button>`:''}${db.p.map(p=>`<div class="box row"><div class="row" style="justify-content:flex-start">${pim(p,'th')}<div><b>${E(nm(p))}</b><br><span class="mu">${m(p.p)} · ${t('остаток|қалдық')}: ${p.q} · ★${p.r||'–'}${p.mk?`<br>${t('Рынок КЗ|ҚР нарығы')}: ${m(p.mk[0])}–${m(p.mk[1])}`:''}</span></div></div><div><button class="bt g s" onclick="go('pf',${p.id})">✎</button><button class="bt d s" onclick="del('p',${p.id})">✕</button></div></div>`).join('')}`;
 if(T=='a')b=`<div class="box"><select id="pk"><option value="promo">${t('Акция|Акция')}</option><option value="ad">${t('Реклама|Жарнама')}</option><option value="news">${t('Объявление|Хабарландыру')}</option></select><input id="pt" placeholder="${t('Заголовок|Тақырып')}"><input id="px" placeholder="${t('Текст|Мәтін')}"><input type="file" accept="image/*" onchange="pick(this,d=>IMG=d)"><button class="bt w" onclick="addPm()">${t('Опубликовать|Жариялау')}</button></div>${db.promos.map(x=>`<div class="box row"><span>${E(tx(x))}<br><span class="mu">${x.kind}</span></span><button class="bt d s" style="width:auto" onclick="del('promos',${x.id})">✕</button></div>`).join('')}`;
 if(T=='o')b=db.orders.map(o=>`<div class="box"><b>#${o.id}</b> · ${m(o.total)} · +${o.phone}<br><span class="mu">${E(o.items.join(', '))}<br>${E(o.addr)}</span><br><select onchange="stat(${o.id},this.value)">${['Ожидает проверки оплаты','Оплата подтверждена','Готов к выдаче','Выдан','Отменён'].map(s=>`<option ${s==o.status?'selected':''}>${s}</option>`).join('')}</select></div>`).join('')||'<p class="mu">—</p>';
@@ -203,7 +220,7 @@ if(T=='r')b=(db.rq||[]).map(r=>`<div class="box"><b>${E(r.name||'')}</b> · +${E
 if(T=='c')b=`<p class="mu">${t('Загрузите фото для кнопки категории|Санат батырмасына фото жүктеңіз')}</p>`+CATS.map(c=>`<div class="box row"><div class="row" style="justify-content:flex-start"><div class="ct" style="border:0;padding:0"><i>${ci(c.id)}</i></div><b>${t(c.n)}</b></div><input type="file" accept="image/*" style="width:auto;max-width:120px" onchange="pick(this,d=>setCi('${c.id}',d))"></div>`).join('');
 if(T=='s')b=`<label>${t('Адрес магазина для самовывоза|Өзі алып кету мекенжайы')}</label><input id="sa" value="${E(db.addr||'')}"><button class="bt w" onclick="setS('addr',$('#sa').value)">${t('Сохранить|Сақтау')}</button><hr><label>${t('Новый пароль (от 6 знаков)|Жаңа құпиясөз (6 таңбадан)')}</label><input id="np" type="password"><button class="bt w" onclick="chPw()">${t('Сменить|Ауыстыру')}</button>`;
 if(T=='u')b=db.users.map(u=>`<div class="box">${E(u.name)} · +${u.phone}<br><span class="mu">${u.date}</span></div>`).join('')||'<p class="mu">—</p>';
-return `<h2>⚙ ${t('Кабинет|Кабинет')}</h2><div class="chips">${tabs.map(([k,n])=>`<span class="chip ${T==k?'on':''}" onclick="S.ct='${k}';render()">${t(n)}</span>`).join('')}</div>${b}`}
+return `<div class="row" style="justify-content:flex-start;gap:10px"><button class="bt g s" style="width:auto;margin:0" onclick="drOpen()">☰ ${t('Меню|Мәзір')}</button><h2 style="margin:0">⚙ ${t('Кабинет|Кабинет')}</h2></div><div class="chips tabs">${tabs.map(([k,n])=>`<span class="chip ${T==k?'on':''}" onclick="S.ct='${k}';render()">${TI[k]||''} ${t(n)}${cnt(k)?` <b class="bd2">${cnt(k)}</b>`:''}</span>`).join('')}</div>${b}`}
 function stat(id,s){db.orders.find(o=>o.id==id).status=s;if(SRV())OD.edit('orders',id,{status:s}).catch(syncErr);else sav()}
 function addPm(){const x=$('#pt').value.trim();if(!x)return;if(SRV())return srvPm(x);db.promos.unshift({id:Date.now(),kind:$('#pk').value,t:x,x:$('#px').value,img:IMG});IMG='';sav();render()}
 async function chPw(){const v=$('#np').value;if(v.length<6)return toast(t('Слишком короткий|Тым қысқа'));if(SRV()){try{await OD.setPassword(v);toast('✓')}catch(e){syncErr(e)}return}db.pw[sess.role]=await hash(v);sav();toast('✓')}
@@ -252,67 +269,31 @@ async function doCodeS(){const pw=$('#np2').value;if(pw.length<6)return toast(t(
 let AIR=null;
 let IMG0='';
 const pv=()=>{const e=$('#pv');if(e)e.innerHTML=IMG?`<img src="${IMG}" style="width:100%;max-height:260px;object-fit:contain;border-radius:12px;margin-top:8px">`:''};
-function setImg(d){IMG0=d;IMG=d;pv();cutBg(true).then(()=>botRun(true))}
+function setImg(d){IMG0=d;IMG=d;pv();cutBg(true);botRun(true)}
 function uncut(){if(IMG0){IMG=IMG0;pv()}}
 const dBlob=u=>{const[mm,b]=u.split(','),a=atob(b),x=new Uint8Array(a.length);for(let i=0;i<a.length;i++)x[i]=a.charCodeAt(i);return new Blob([x],{type:mm.match(/:(.*?);/)[1]})};
 const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
-/* Убрать фон: цвета фона берутся с краёв снимка (k-means в Lab), объект остаётся, фон заменяется студийным. */
-async function removeBg(src,cat){
- const im=await loadImg(src),W=im.naturalWidth,H=im.naturalHeight,k=Math.min(1,180/Math.max(W,H)),w=Math.max(8,Math.round(W*k)),h=Math.max(8,Math.round(H*k)),n=w*h;
- const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);
- const px=x.getImageData(0,0,w,h).data,V=new Float32Array(n*3);
- const lin=u=>u>.04045?Math.pow((u+.055)/1.055,2.4):u/12.92,fl=v=>v>.008856?Math.cbrt(v):7.787*v+16/116;
- for(let i=0;i<n;i++){const r=lin(px[i*4]/255),g=lin(px[i*4+1]/255),b=lin(px[i*4+2]/255),X=fl((r*.4124+g*.3576+b*.1805)/.95047),Y=fl(r*.2126+g*.7152+b*.0722),Z=fl((r*.0193+g*.1192+b*.9505)/1.08883);V[i*3]=116*Y-16;V[i*3+1]=500*(X-Y);V[i*3+2]=200*(Y-Z)}
- const K=8,d2=(i,m)=>{const a=V[i*3]-m[0],b=V[i*3+1]-m[1],e=V[i*3+2]-m[2];return a*a+b*b+e*e},c0=n>>1,C=[[V[c0*3],V[c0*3+1],V[c0*3+2]]];
- while(C.length<K){let bi=0,bd=-1;for(let i=0;i<n;i+=5){let md=1e9;for(const m of C)md=Math.min(md,d2(i,m));if(md>bd){bd=md;bi=i}}C.push([V[bi*3],V[bi*3+1],V[bi*3+2]])}
- const lab=new Uint8Array(n);
- for(let it=0;it<8;it++){const S=C.map(()=>[0,0,0,0]);for(let i=0;i<n;i++){let bj=0,bd=1e9;for(let j=0;j<K;j++){const d=d2(i,C[j]);if(d<bd){bd=d;bj=j}}lab[i]=bj;const s=S[bj];s[0]+=V[i*3];s[1]+=V[i*3+1];s[2]+=V[i*3+2];s[3]++}S.forEach((s,j)=>{if(s[3])C[j]=[s[0]/s[3],s[1]/s[3],s[2]/s[3]]})}
- const bw=Math.max(2,Math.round(Math.min(w,h)*.06)),bc=new Array(K).fill(0);let bt=0;
- for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++)if(y<bw||y>=h-bw||xx<bw||xx>=w-bw){bc[lab[y*w+xx]]++;bt++}
- const bg=bc.map(v=>v/bt>=.08);if(!bg.some(Boolean))bg[bc.indexOf(Math.max(...bc))]=true;
- let fg=new Uint8Array(n);for(let i=0;i<n;i++)fg[i]=bg[lab[i]]?0:1;
- const comp=new Int32Array(n),sizes=[0],st=[];let id=0;
- for(let i=0;i<n;i++)if(fg[i]&&!comp[i]){id++;let sz=0;comp[i]=id;st.push(i);while(st.length){const p=st.pop(),qx=p%w,qy=(p/w)|0;sz++;
-  if(qx>0&&fg[p-1]&&!comp[p-1]){comp[p-1]=id;st.push(p-1)}if(qx<w-1&&fg[p+1]&&!comp[p+1]){comp[p+1]=id;st.push(p+1)}
-  if(qy>0&&fg[p-w]&&!comp[p-w]){comp[p-w]=id;st.push(p-w)}if(qy<h-1&&fg[p+w]&&!comp[p+w]){comp[p+w]=id;st.push(p+w)}}sizes[id]=sz}
- const big=Math.max(...sizes);if(!(big>0))throw new Error('no object');
- /* Выпуклая оболочка найденных кусков: товар обычно компактный. */
- const pts=[];for(let i=0;i<n;i++)if(comp[i]&&sizes[comp[i]]>=big*.15)pts.push([i%w,(i/w)|0]);
- if(pts.length<20)throw new Error('small');
- pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);
- const cr=(o,p,q)=>(p[0]-o[0])*(q[1]-o[1])-(p[1]-o[1])*(q[0]-o[0]),lo=[],up=[];
- for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
- for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
- const hull=lo.slice(0,-1).concat(up.slice(0,-1)),HM=new Uint8Array(n);
- for(let y=0;y<h;y++)for(let xx=0;xx<w;xx++){let ok=1;for(let j=0;j<hull.length;j++){if(cr(hull[j],hull[(j+1)%hull.length],[xx,y])<0){ok=0;break}}if(ok)HM[y*w+xx]=1}
- /* Цвета, которые почти целиком лежат внутри оболочки, принадлежат товару (белые части упаковки и т.п.). */
- const tot=new Array(K).fill(0),ins=new Array(K).fill(0);for(let i=0;i<n;i++){tot[lab[i]]++;if(HM[i])ins[lab[i]]++}
- const isFg=tot.map((v,j)=>v&&ins[j]/v>=.6&&bc[j]/bt<.3);
- for(let i=0;i<n;i++)fg[i]=HM[i]&&isFg[lab[i]]?1:0;
- const out=new Uint8Array(n);
- for(let i=0;i<n;i++){const qx=i%w,qy=(i/w)|0;if((qx==0||qy==0||qx==w-1||qy==h-1)&&!fg[i]&&!out[i]){out[i]=1;st.push(i);while(st.length){const p=st.pop(),ax=p%w,ay=(p/w)|0;
-  if(ax>0&&!fg[p-1]&&!out[p-1]){out[p-1]=1;st.push(p-1)}if(ax<w-1&&!fg[p+1]&&!out[p+1]){out[p+1]=1;st.push(p+1)}
-  if(ay>0&&!fg[p-w]&&!out[p-w]){out[p-w]=1;st.push(p-w)}if(ay<h-1&&!fg[p+w]&&!out[p+w]){out[p+w]=1;st.push(p+w)}}}}
- for(let i=0;i<n;i++)if(!fg[i]&&!out[i])fg[i]=1;
- const f2=new Uint8Array(n);let area=0;
- for(let y=1;y<h-1;y++)for(let xx=1;xx<w-1;xx++){let s=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)s+=fg[(y+dy)*w+xx+dx];if(s>=5){f2[y*w+xx]=1;area++}}
- if(area<n*.03||area>n*.92)throw new Error('bad mask');
- const mc=document.createElement('canvas');mc.width=w;mc.height=h;const mg=mc.getContext('2d'),md0=mg.createImageData(w,h);
- for(let i=0;i<n;i++){md0.data[i*4]=md0.data[i*4+1]=md0.data[i*4+2]=255;md0.data[i*4+3]=f2[i]?255:0}mg.putImageData(md0,0,0);
- const mf=document.createElement('canvas');mf.width=W;mf.height=H;const mx=mf.getContext('2d',{willReadFrequently:true});mx.imageSmoothingEnabled=true;mx.imageSmoothingQuality='high';mx.drawImage(mc,0,0,W,H);
- const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d',{willReadFrequently:true});ox.drawImage(im,0,0);
- const od=ox.getImageData(0,0,W,H),md=mx.getImageData(0,0,W,H).data;let x0=W,y0=H,x1=0,y1=0;
- for(let i=0;i<W*H;i++){let a=md[i*4+3]/255;a=Math.max(0,Math.min(1,(a-.5)*3+.5));od.data[i*4+3]=a*255;if(a>.5){const X=i%W,Y=(i/W)|0;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}}
- ox.putImageData(od,0,0);
+/* Убрать фон: нейросеть IS-Net (imgly) работает в браузере. Затем товар ставится на студийный фон категории. */
+function studio(o,x0,y0,x1,y1,cat){
  const bwid=x1-x0+1,bhei=y1-y0+1,S=600,pal=PAL[cat]||['#fff3c4','#ffb347'],cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d');
  const gr=g.createRadialGradient(S*.3,S*.22,0,S*.5,S*.5,S*.8);gr.addColorStop(0,'#fff');gr.addColorStop(.38,pal[0]);gr.addColorStop(1,pal[1]);g.fillStyle=gr;g.fillRect(0,0,S,S);
- const sc=Math.min(S*.78/bwid,S*.74/bhei),dw=bwid*sc,dh=bhei*sc,dx=(S-dw)/2,dy=(S-dh)/2-S*.03;
- g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(S/2,dy+dh+S*.015,dw*.42,S*.03,0,0,7);g.fill();
- g.drawImage(o,x0,y0,bwid,bhei,dx,dy,dw,dh);
- return cv.toDataURL('image/jpeg',.85)}
+ const sc=Math.min(S*.8/bwid,S*.76/bhei),dw=bwid*sc,dh=bhei*sc,dx=(S-dw)/2,dy=(S-dh)/2-S*.03;
+ g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(S/2,dy+dh+S*.012,dw*.42,S*.028,0,0,7);g.fill();
+ g.imageSmoothingQuality='high';g.drawImage(o,x0,y0,bwid,bhei,dx,dy,dw,dh);
+ return cv.toDataURL('image/jpeg',.9)}
+async function fromCut(url,cat){
+ const im=await loadImg(url),W=im.naturalWidth,H=im.naturalHeight,o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d',{willReadFrequently:true});ox.drawImage(im,0,0);
+ const d=ox.getImageData(0,0,W,H);let x0=W,y0=H,x1=0,y1=0;
+ for(let i=0;i<W*H;i++){let a=d.data[i*4+3]/255;a=Math.max(0,Math.min(1,(a-.2)/.6));d.data[i*4+3]=a*255;if(a>.5){const X=i%W,Y=(i/W)|0;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}}
+ if(x1<=x0||y1<=y0)throw new Error('empty');
+ ox.putImageData(d,0,0);return studio(o,x0,y0,x1,y1,cat)}
+async function removeBg(src,cat){
+ const mod=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm'),rb=mod.removeBackground||mod.default,h=$('#aih');
+ const blob=await rb(dBlob(src),{model:'isnet_fp16',output:{format:'image/png'},progress:(k,c,tt)=>{if(h&&tt&&String(k).startsWith('fetch'))h.textContent=t('Загрузка модели удаления фона (один раз): |Фонды алу моделі жүктелуде (бір рет): ')+Math.round(c/tt*100)+'%'}});
+ if(h)h.textContent='';const url=URL.createObjectURL(blob);try{return await fromCut(url,cat)}finally{URL.revokeObjectURL(url)}}
 async function cutBg(auto){if(!IMG0)return toast(t('Сначала сделайте снимок|Алдымен суретке түсіріңіз'));
  const bt=$('#bc');if(bt)bt.disabled=true;
- try{IMG=await removeBg(IMG0,($('#fc')||{}).value||'home');pv();if(!auto)toast('✓')}catch(e){IMG=IMG0;pv();toast(t('Фон убрать не удалось. Снимите на однотонном фоне.|Фонды алу мүмкін болмады. Біртекті фонда түсіріңіз.'))}
+ try{IMG=await removeBg(IMG0,($('#fc')||{}).value||'home');pv();if(!auto)toast('✓')}catch(e){IMG=IMG0;pv();toast(t('Не удалось загрузить модель удаления фона. Нужны интернет и сайт GitHub. Фото оставлено без изменений.|Фонды алу моделін жүктеу мүмкін болмады. Интернет пен GitHub сайты керек. Фото өзгертілмеді.'))}
  if(bt)bt.disabled=false}
 /* Бот-поиск: штрихкод -> открытые базы; если кода нет, бот читает текст на упаковке (OCR) и ищет по названию. */
 const OFF=[['off','world.openfoodfacts.org','food','Open Food Facts'],['obf','world.openbeautyfacts.org','beauty','Open Beauty Facts'],['opf','world.openproductsfacts.org','home','Open Products Facts']];
@@ -491,7 +472,8 @@ async function lens(){if(!IMG0)return toast(t('Сначала сделайте �
 function openQ(k){const q=encodeURIComponent((($('#bq')||{}).value||($('#fn')||{}).value||'').trim());if(!q){toast(t('Введите название|Атауын енгізіңіз'));return}window.open(k=='k'?'https://kaspi.kz/shop/search/?text='+q:'https://www.google.com/search?q='+q,'_blank','noopener')}
 function saveP(id){const o={c:$('#fc').value,n:$('#fn').value.trim(),k:$('#fk').value.trim(),p:+$('#fp').value,op:+$('#fo').value||0,nw:$('#fw').checked,q:+$('#fq').value,r:Math.min(5,+$('#fr').value),d:$('#fd').value,sp:$('#fs').value,img:IMG,f:$('#ff').checked};if(AIR)o.mk=AIR;if(!o.n||!o.p)return toast(t('Заполните название и цену|Атау мен бағаны толтырыңыз'));if(SRV())return srvSaveP(id,o);if(id){const p=db.p.find(x=>x.id==id);if(!IMG)o.img=p.img;else if(IMG!==p.img)o.cr='';Object.assign(p,o)}else db.p.unshift({id:Date.now(),e:'📦',...o});sav();go('cab',null,'r')}
 function cleanCart(){const k=cart.map(l=>{const p=db.p.find(x=>x.id==l.id);return p&&p.q>0?{id:l.id,n:Math.min(l.n,p.q)}:null}).filter(l=>l&&l.n>0);if(k.length!=cart.length||k.some((l,i)=>l.n!=cart[i].n)){cart=k;sv('cart',cart)}}
-function render(){cleanCart();$('#lb').textContent=lang=='ru'?'ҚАЗ':'РУС';$('#app').innerHTML=(V[S.v]||V.home)();const n=cart.reduce((s,l)=>s+l.n,0),on=S.v;const items=[['home',ic('home'),'Главная|Басты'],['cat',ic('grid'),'Каталог|Каталог'],['fest',ic('gift'),'Празднику|Мерекеге'],['cart',ic('cart'),'Корзина|Себет'],['me',ic('user'),isStaff()?'Кабинет|Кабинет':'Профиль|Профиль']];$('#nav').innerHTML=items.map(([k,i,l])=>`<a class="${on==k||(k=='me'&&['cab','pf'].includes(on))||(k=='cat'&&on=='prod')?'on':''}" onclick="go('${k}')">${i}${t(l)}${k=='cart'&&n?`<span class="bd">${n}</span>`:''}</a>`).join('');
+function render(){cleanCart();$('#lb').textContent=lang=='ru'?'ҚАЗ':'РУС';$('#app').innerHTML=(V[S.v]||V.home)();const n=cart.reduce((s,l)=>s+l.n,0),on=S.v;const st=isStaff(),sx=typeof OD!='undefined'&&OD.on,cb=on=='cab'?S.ct:'';const items=st?[['home',ic('home'),'Главная|Басты'],['cat',ic('grid'),'Каталог|Каталог'],['ord',ic('ord'),'Заказы|Тапсырыс'],...(sx?[['req',ic('req'),'Заявки|Өтінім']]:[]),['me',ic('user'),'Кабинет|Кабинет']]:[['home',ic('home'),'Главная|Басты'],['cat',ic('grid'),'Каталог|Каталог'],['fest',ic('gift'),'Празднику|Мерекеге'],['cart',ic('cart'),'Корзина|Себет'],['me',ic('user'),'Профиль|Профиль']];
+$('#nav').innerHTML=items.map(([k,i,l])=>{const act=k=='ord'?cb=='o':k=='req'?cb=='r':k=='me'?(st?(on=='pf'||on=='me'||(on=='cab'&&cb!='o'&&cb!='r')):['cab','pf','me'].includes(on)):on==k||(k=='cat'&&on=='prod');const oc=k=='ord'?"S.ct='o';go('cab')":k=='req'?"S.ct='r';go('cab')":(k=='me'&&st)?"if(S.ct=='o'||S.ct=='r')S.ct='p';go('cab')":`go('${k}')`;const bg=k=='cart'?n:k=='ord'?pendO():k=='req'?pendR():0;return `<a class="${act?'on':''}" onclick="${oc}">${i}${t(l)}${bg?`<span class="bd">${bg}</span>`:''}</a>`}).join('');
 if(S.v=='pay'&&window.QRCode){const tot=cart.reduce((s,l)=>s+(db.p.find(x=>x.id==l.id)?.p||0)*l.n,0);new QRCode($('#qr'),{text:`Kaspi Gold +77071657417 ${tot} KZT`,width:170,height:170})}}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 render();
