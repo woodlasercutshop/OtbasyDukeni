@@ -80,7 +80,7 @@ const rP = o => ({category: o.c, name: o.n, name_kk: o.k || null, description: o
 const dBlob = u => { const [mm0, b] = u.split(','), a = atob(b), x = new Uint8Array(a.length); for (let i = 0; i < a.length; i++) x[i] = a.charCodeAt(i); return new Blob([x], {type: mm0.match(/:(.*?);/)[1]}); };
 const up = async d => d && d.startsWith('data:') ? await OD.upload(dBlob(d)) : d || null;
 async function setSess(u) { const pr = (await OD.myProfile(u.id))[0]; if (!pr) throw new Error('Profile not found'); sess = {id: u.id, phone: pr.phone, name: pr.name || pr.phone, role: {seller: 's', developer: 'd'}[pr.role] || 'c'}; sv('sess', sess); }
-let SIG = '', PN = [0, 0];
+let SIG = '', PN = [0, 0], PV = 0, OST = {};
 const FORMV = ['pf', 'caf', 'pay'], inForm = () => FORMV.includes(S.v) || (S.v == 'cab' && ['a', 's', 'ui', 'about', 'c'].includes(S.ct)) || (S.v == 'me' && !sess) || (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && $('#app').contains(document.activeElement));
 async function pull(bg) {
   if (!SRV()) return; const who = sess && sess.id;
@@ -101,7 +101,9 @@ async function pull(bg) {
       const hid = isSeller() ? 'hidden_seller' : isStaff() ? 'hidden_dev' : ''; debtors = R[6].filter(d => !hid || !d[hid]).map(d => ({created: d.created_at, id: d.id, orderId: d.order_id, phone: d.phone, name: d.name, items: d.items || [], total: +d.total, dueAt: d.due_at, commissionPercent: +d.commission_percent, paid: d.paid}));
     } else { db.orders = []; debtors = []; }
     LOADED = true; sav(); applyTheme();
-    if (isStaff()) { const n = [pendO(), pendR()]; if (bg && n[0] > PN[0]) toast('🧾 ' + t('Новый заказ|Жаңа тапсырыс')); else if (bg && n[1] > PN[1]) toast('🔔 ' + t('Новая заявка на регистрацию|Тіркелуге жаңа өтінім')); PN = n; }
+    if (isStaff()) { const n = [pendO(), pendR()]; if (bg && n[0] > PN[0]) alertNew('🧾 ' + t('Новый заказ|Жаңа тапсырыс')); else if (bg && n[1] > PN[1]) alertNew('🔔 ' + t('Новая заявка на регистрацию|Тіркелуге жаңа өтінім')); else if (bg && pendV() > PV) alertNew('⭐ ' + t('Новый отзыв|Жаңа пікір')); PN = n; PV = pendV(); }
+    else if (bg && sess) { const c = db.orders.find(o => OST[o.id] && OST[o.id] != o.status); if (c) alertNew(`🧾 № ${c.id}: ${statusLabel(c.status)}`); }
+    OST = {}; (db.orders || []).forEach(o => OST[o.id] = o.status);
     if (bg && inForm()) navr(); else render(1);
     if (!bg) debtPop();
   } catch (e) { NETERR = errText(e); if (!bg) { syncErr(e); if (!inForm()) render(); } else console.warn(e); }
@@ -110,7 +112,7 @@ async function boot() {
   if (!SRV()) { debtPop(); return draftBack(); }
   try { if (OD.authed()) await setSess(await OD.me()); else { sess = null; sv('sess', null); } }
   catch (e) { if (/Сессия|Profile not found|JWT|token|session/i.test(String(e.message))) { OD.signOut(); sess = null; sv('sess', null); } }
-  await pull(inForm()); if (!LOADED && NETERR) render(); draftBack();
+  await pull(inForm()); if (!LOADED && NETERR) render(); draftBack(); hashTab(); pushInit();
   setInterval(() => { if (!document.hidden && !BUSY) pull(true); }, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !BUSY) pull(true); });
 }
@@ -118,7 +120,7 @@ async function boot() {
 function setLang() {
   const f = FORMV.includes(S.v) || S.v == 'cab' || S.v == 'me' || S.v == 'prod', keep = {}, im = [IMG, IMG0], au = {...AUTO}, tc = {...TOUCH}, la = {...LAST}, bv = {...BV}, br = [BR, ($('#bl') || {}).innerHTML];
   if (f) document.querySelectorAll('#app input[id],#app textarea[id],#app select[id]').forEach(e => { if (e.type != 'file') keep[e.id] = e.type == 'checkbox' ? e.checked : e.value; });
-  lang = lang == 'ru' ? 'kk' : 'ru'; sv('lang', lang); document.documentElement.lang = lang; render();
+  lang = lang == 'ru' ? 'kk' : 'ru'; sv('lang', lang); if (PS == 'on') subscribe().catch(() => {}); document.documentElement.lang = lang; render();
   if (f) { for (const k in keep) { const e = document.getElementById(k); if (e) e.type == 'checkbox' ? e.checked = keep[k] : e.value = keep[k]; } [IMG, IMG0] = im; AUTO = au; TOUCH = tc; LAST = la; if (S.v == 'pf') { BV = bv; if (br[0].length) showRes(br[0]); } if (S.v == 'pf') pv(); if (S.v == 'pay') toggleDeferred(); }
   if ($('#dr').classList.contains('on')) drOpen();
 }
@@ -173,7 +175,7 @@ cart: () => { if (!cart.length) return `<h2>${t('Корзина|Себет')}</h
 pay: () => { if (!sess || !cart.length) return V.cart(); return `<h2>${t('Оплата|Төлем')}</h2><div class="box"><label for="pm">${t('Способ оплаты|Төлем тәсілі')}</label><select id="pm" onchange="toggleDeferred()"><option value="paid">${t('Kaspi Gold сейчас|Қазір Kaspi Gold')}</option><option value="deferred">${t('Отсрочка оплаты (в долг)|Төлемді кейінге қалдыру (қарызға)')}</option></select></div><div class="box" id="kaspi" style="text-align:center"><b>Kaspi Gold</b><div id="qr" style="display:grid;place-items:center;margin:10px"></div><p>${t('Откройте Kaspi.kz. Нажмите «Переводы». Выберите перевод по номеру телефона.|Kaspi.kz ашыңыз. «Аударымдар» басыңыз. Телефон нөмірі бойынша аударымды таңдаңыз.')}</p><div class="pr" style="font-size:1.4rem">+7 707 165 74 17</div><button class="bt g a" onclick="copyKaspi()">${t('Копировать номер|Нөмірді көшіру')}</button><div class="pr" style="font-size:1.8rem;margin-top:10px">${m(cartSum())}</div></div><div id="deferred" class="debt" style="display:none"><h3>${t('Покупка в долг|Қарызға сатып алу')}</h3><div class="sum">${m(cartSum())}</div><label for="due">${t('Когда вы оплатите|Қашан төлейсіз')}</label><input id="due" type="date" min="${today()}" value="${today(7)}"><p>⚠ ${peniNote()} ${t('Это|Бұл')} ${m(cartSum() * PENI / 100)} ${t('в день.|күніне.')}</p><label class="ck"><input type="checkbox" id="dok"><span>${t('Мне есть 18 лет. Я согласен с этими условиями.|Маған 18 жас толған. Мен осы шарттармен келісемін.')}</span></label></div><div class="box">🏬 <b>${t('Только самовывоз из магазина|Тек дүкеннен өзі алып кету')}</b><p>${db.addr ? E(db.addr) : t('Адрес магазина уточните у продавца в WhatsApp|Дүкен мекенжайын сатушыдан WhatsApp арқылы нақтылаңыз')}</p></div><button class="bt w" id="payb" onclick="paid()">${t('Я перевёл деньги. Подтвердить заказ|Мен ақша аудардым. Тапсырысты растау')}</button>`; },
 fest: () => `<h2>🎁 ${t('К празднику и подарки|Мерекеге және сыйлықтар')}</h2><div class="chips">${[['p', 'Подарки|Сыйлықтар'], ['n', 'Новогоднее|Жаңа жылдық'], ['r', 'Отзывы с фото|Фотолы пікірлер'], ['a', 'Объявления|Хабарландырулар']].map(([k, n]) => `<button class="chip ${S.ft == k ? 'on' : ''}" onclick="S.ft='${k}';render()">${t(n)}</button>`).join('')}</div>${S.ft == 'r' ? festR() : S.ft == 'a' ? festA() : (a => a.length ? `<div class="grid">${a.map(card).join('')}</div>` : `<p>${LOADED ? t('Товаров пока нет|Әзірге тауар жоқ') : loadMsg()}</p>`)(db.p.filter(p => S.ft == 'n' ? p.ny : p.f || p.c == 'gift'))}`,
 help: () => { const h = S.ht; return `<button class="bt g a" onclick="goBack('home')">← ${t('Назад|Артқа')}</button><div class="chips">${[['g', 'Инструкция|Нұсқаулық'], ['f', 'Вопросы и ответы|Сұрақ-жауап'], ['a', 'Соглашение|Келісім']].map(([k, n]) => `<button class="chip ${h == k ? 'on' : ''}" onclick="S.ht='${k}';render()">${t(n)}</button>`).join('')}</div>${h == 'a' ? agreeV() : h == 'f' ? docs('Вопросы и ответы для покупателя|Сатып алушыға сұрақ-жауап', INFO.clientFaq) : docs('Инструкция для покупателя|Сатып алушыға нұсқаулық', INFO.clientGuide)}`; },
-me: () => { if (!sess) return login(); const my = db.orders.filter(o => o.phone == sess.phone); return `<h2>${E(sess.name || sess.phone)}</h2><p>+${E(sess.phone)}</p>${isStaff() ? `<button class="bt w" onclick="go('cab')">⚙ ${t('Кабинет|Кабинет')}</button>` : `${debtBox(1) || `<div class="box">✅ ${t('У вас нет долгов в магазине.|Дүкенде қарызыңыз жоқ.')}</div>`}<h2>${t('Мои заказы|Тапсырыстарым')}</h2>${my.filter(o => !isArch(o)).map(myOrd).join('') || `<div class="box">${t('Открытых заказов нет|Ашық тапсырыс жоқ')}</div>`}${(a => a.length ? `<details class="box"><summary>🗂️ ${t('Архив покупок|Сатып алу мұрағаты')} (${a.length})</summary>${a.map(myOrd).join('')}</details>` : '')(my.filter(isArch))}`}${links()}<button class="bt g w" onclick="logout()">${t('Выйти|Шығу')}</button>`; },
+me: () => { if (!sess) return login(); const my = db.orders.filter(o => o.phone == sess.phone); return `<h2>${E(sess.name || sess.phone)}</h2><p>+${E(sess.phone)}</p>${isStaff() ? `<button class="bt w" onclick="go('cab')">⚙ ${t('Кабинет|Кабинет')}</button>` : `${pushBox(1)}${debtBox(1) || `<div class="box">✅ ${t('У вас нет долгов в магазине.|Дүкенде қарызыңыз жоқ.')}</div>`}<h2>${t('Мои заказы|Тапсырыстарым')}</h2>${my.filter(o => !isArch(o)).map(myOrd).join('') || `<div class="box">${t('Открытых заказов нет|Ашық тапсырыс жоқ')}</div>`}${(a => a.length ? `<details class="box"><summary>🗂️ ${t('Архив покупок|Сатып алу мұрағаты')} (${a.length})</summary>${a.map(myOrd).join('')}</details>` : '')(my.filter(isArch))}`}${links()}<button class="bt g w" onclick="logout()">${t('Выйти|Шығу')}</button>`; },
 cab: () => isStaff() ? cabV() : V.home(),
 pf: () => isStaff() ? pfV() : V.home(),
 caf: () => { if (!isSeller()) return V.home(); const a = db.ca.find(x => x.id == S.a) || {}; IMG = a.img || ''; pairs({ct: 'ctk', cx: 'cxk'}); return `<h2>${t('Объявление|Хабарландыру')}</h2><div class="box">${bi('ct', 'ctk', 'Название|Атауы', half(a.title, 0), half(a.title, 1))}${bi('cx', 'cxk', 'Описание|Сипаттама', half(a.text, 0), half(a.text, 1), 1)}${trBtn()}<label for="cp">${t('Цена, ₸|Бағасы, ₸')}</label><input id="cp" type="number" min="0" inputmode="numeric" value="${a.price || ''}"><label>${t('Фото|Фото')}</label><div class="row">${fileBt('📷 ' + t('Камера|Камера'), 'setIm', 1)}${fileBt('🖼 ' + t('Галерея|Галерея'), 'setIm')}</div><div id="ip">${IMG ? `<img class="th" src="${E(IMG)}" alt="">` : ''}</div><button class="bt w" onclick="saveCa(${a.id || 0})">${t('Сохранить|Сақтау')}</button><button class="bt g w" onclick="goBack('fest')">${t('Отмена|Болдырмау')}</button></div>`; }
@@ -227,17 +229,17 @@ function doCode() {
   return act(async () => {
     if (!p.ok) { if (await OD.verifyCode(p.phone, code) !== true) return toast(t('Код неверный или устарел. После 5 ошибок отправьте заявку снова.|Код қате немесе ескірген. 5 қатеден кейін өтінімді қайта жіберіңіз.')); p.ok = 1; sv('pend', p); }
     let u; try { await OD.signUp(p.phone, pw); u = await OD.signIn(p.phone, pw); } catch (e) { if (await OD.resetPassword(p.phone, code, pw) !== true) throw e; u = await OD.signIn(p.phone, pw); }
-    await setSess(u); S.st = 'phone'; S.pend = null; sv('pend', null); await pull(); render(); toast(t('✓ Вы вошли|✓ Сіз кірдіңіз'));
+    await setSess(u); S.st = 'phone'; S.pend = null; sv('pend', null); await pull(); render(); pushInit(); toast(t('✓ Вы вошли|✓ Сіз кірдіңіз'));
   }, t('Проверяю…|Тексерілуде…'));
 }
 function doPass() {
   const pw = $('#pw').value; if (!pw) return toast(t('Введите пароль|Құпиясөзді енгізіңіз'));
   return act(async () => {
-    if (SRV()) { let u; try { u = await OD.signIn(S.pend.phone, pw); } catch (e) { return toast(/invalid|credentials|400/i.test(e.message) ? t('Неверный номер или пароль|Нөмір немесе құпиясөз қате') : '⚠ ' + errText(e)); } await setSess(u); S.st = 'phone'; S.pend = null; if (isStaff()) S.v = 'cab', S.ct = 'p', HK = hk(); await pull(); render(); return; }
+    if (SRV()) { let u; try { u = await OD.signIn(S.pend.phone, pw); } catch (e) { return toast(/invalid|credentials|400/i.test(e.message) ? t('Неверный номер или пароль|Нөмір немесе құпиясөз қате') : '⚠ ' + errText(e)); } await setSess(u); S.st = 'phone'; S.pend = null; if (isStaff()) S.v = 'cab', S.ct = 'p', HK = hk(); await pull(); render(); pushInit(); return; }
     const r = S.pend.role, h = await hash(pw), cur = db.pw[r] || await hash(r == 's' ? 'seller123' : 'dev123'); if (h != cur) return toast(t('Неверный пароль|Құпиясөз қате')); sess = {phone: S.pend.phone, name: r == 's' ? t('Продавец|Сатушы') : t('Разработчик|Әзірлеуші'), role: r}; sv('sess', sess); S.st = 'phone'; go('cab', null, 'r');
   }, t('Вхожу…|Кіру…'));
 }
-function logout() { ED = null; sess = null; sv('sess', null); if (SRV()) OD.signOut(); db.orders = []; if (SRV()) debtors = []; db.rq = []; db.sales = SRV() ? [] : db.sales; if (SRV()) db.users = []; SIG = ''; DRO = 0; drClose(); go('home'); }
+async function logout() { drClose(); if (SRV() && sess) await Promise.race([dropPush().catch(() => {}), new Promise(r => setTimeout(r, 2500))]); PS = 'off'; ED = null; sess = null; sv('sess', null); if (SRV()) OD.signOut(); db.orders = []; if (SRV()) debtors = []; db.rq = []; db.sales = SRV() ? [] : db.sales; if (SRV()) db.users = []; SIG = ''; DRO = 0; drClose(); go('home'); }
 /* ===== Кабинет ===== */
 let CT = [], DRO = 0;
 const rqLive = r => r.status == 'pending' && Date.now() - new Date(r.created_at) < 30 * 6e4;
@@ -263,10 +265,11 @@ function cabV() {
   if (T == 'db') b = dbView();
   if (T == 'st') b = statsView();
   if (T == 'c') b = `<div class="box">${t('Загрузите фото для кнопки категории.|Санат батырмасына фото жүктеңіз.')}</div>` + CATS().map(c => `<div class="box row"><i class="cti">${ci(c.id)}</i><b class="gr">${t(c.n)}</b>${fileBt('🖼 ' + t('Выбрать|Таңдау'), `d=>setMap('ci','${c.id}',d)`).replace(' gr"', ' a"')}</div>`).join('');
-  if (T == 's') b = `<div class="box"><label for="sa">${t('Адрес магазина для самовывоза|Өзі алып кету мекенжайы')}</label><input id="sa" value="${E(db.addr || '')}"><button class="bt w" onclick="setAddr()">${t('Сохранить адрес|Мекенжайды сақтау')}</button></div><div class="box"><label for="np">${t('Новый пароль (от 6 знаков)|Жаңа құпиясөз (6 таңбадан)')}</label><input id="np" type="password" autocomplete="new-password"><button class="bt w" onclick="chPw()">${t('Сменить пароль|Құпиясөзді ауыстыру')}</button></div>`;
+  if (T == 's') b = pushBox(1) + `<div class="box"><label for="sa">${t('Адрес магазина для самовывоза|Өзі алып кету мекенжайы')}</label><input id="sa" value="${E(db.addr || '')}"><button class="bt w" onclick="setAddr()">${t('Сохранить адрес|Мекенжайды сақтау')}</button></div><div class="box"><label for="np">${t('Новый пароль (от 6 знаков)|Жаңа құпиясөз (6 таңбадан)')}</label><input id="np" type="password" autocomplete="new-password"><button class="bt w" onclick="chPw()">${t('Сменить пароль|Құпиясөзді ауыстыру')}</button></div>`;
   if (T == 'h') b = (isDev() ? docs('Инструкция для разработчика|Әзірлеушіге нұсқаулық', INFO.devGuide) : '') + docs('Инструкция для продавца|Сатушыға нұсқаулық', INFO.sellerGuide) + docs('Вопросы и ответы для продавца|Сатушыға сұрақ-жауап', INFO.sellerFaq) + `<button class="bt g w" onclick="S.ht='g';go('help')">${t('Что видит покупатель|Сатып алушы нені көреді')}</button>`;
   if (T == 'u') b = db.users.map(u => `<div class="box"><b>${E(u.name)}</b> · +${E(u.phone)}<br><span class="mu">${E(u.date)}${u.old ? ' · ' + t('из импорта, ещё не вошёл|импорттан, әлі кірмеген') : ''}</span></div>`).join('') || none;
   if (T == 'ui') b = edView();
+  if (T != 's' && T != 'ui') b = pushBox(0) + b;
   return `<div class="row" style="justify-content:flex-start;margin-bottom:14px"><button class="bt g a" onclick="drOpen()">☰ ${t('Меню|Мәзір')}${(n => n ? ` <span class="bd2">${n}</span>` : '')(CT.reduce((x, c) => x + cnt(c[0]), 0))}</button><h2 style="margin:0">${TI[T]} ${t((CT.find(x => x[0] == T) || [])[1])}</h2></div>${b}`;
 }
 function stat(id, s) { return act(async () => { const o = db.orders.find(x => x.id == id); if (!o || o.status == s) return; if (s == 'Выдан' && o.status == 'Ожидает проверки оплаты' && !confirm(t('Оплата ещё не подтверждена. Деньги получены?|Төлем әлі расталмаған. Ақша түсті ме?'))) return render(); if (SRV()) { try { await OD.edit('orders', id, {status: s}); } finally { SIG = ''; await pull(); } } else { const c = s == 'Отменён' ? 1 : o.status == 'Отменён' ? -1 : 0; o.raw.forEach(i => { const p = db.p.find(x => x.id == i.id); if (p) p.q += c * i.qty; }); if (s == 'Отменён') debtors = debtors.filter(d => d.orderId != id || d.paid); if (s == 'Оплата подтверждена') debtors.forEach(d => { if (d.orderId == id) d.paid = true; }); if (s == 'Отсрочка оплаты' && !debtors.some(d => d.orderId == id)) debtors.unshift({id: Date.now(), orderId: id, phone: o.phone, name: o.name, items: o.raw, total: o.total, dueAt: today(7), commissionPercent: PENI, paid: false}); o.status = s; sv('debtors', debtors); sav(); render(); } toast('✓'); }); }
@@ -328,5 +331,5 @@ function render(keep) {
   if (keep) scrollTo(0, y); snapNow();
 }
 document.documentElement.lang = lang;
-if (location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.error);
+if ((location.protocol === 'https:' || location.hostname == 'localhost') && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.error);
 render(); boot();
