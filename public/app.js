@@ -93,7 +93,7 @@ async function pull(bg) {
     db.p = R[0].map(fp); db.promos = R[1].map(x => ({id: x.id, kind: x.kind, t: x.title, x: x.text || '', img: x.photo_url}));
     db.rv = R[2].map(x => ({id: x.id, productId: x.product_id, name: x.author, text: x.text, img: x.photo_url, owner: x.user_id, status: x.status || 'approved'}));
     db.ca = R[3].map(x => ({id: x.id, title: x.title, text: x.text || '', price: +x.price || 0, img: x.photo_url, owner: x.user_id}));
-    const st = {}; R[4].forEach(x => st[x.key] = x.value); db.addr = st.addr || ''; db.ci = st.ci || {}; db.about = st.about || {}; db.ui = st.ui || null;
+    const st = {}; R[4].forEach(x => st[x.key] = x.value); db.addr = st.addr || ''; db.ci = st.ci || {}; db.about = st.about || {}; db.ui = st.ui || null; db.statFrom = st.stat_from || '';
     const pm = {}; if (sess) pm[sess.id] = {phone: sess.phone, name: sess.name};
     if (isStaff()) { db.users = R[7].filter(u => u.role == 'customer').map(u => ({phone: u.phone, name: u.name, date: dstr(u.created_at)})).concat(R[10].map(u => ({phone: u.phone, name: u.name, date: dstr(u.created_at), old: 1}))); R[7].forEach(u => pm[u.id] = u); db.rq = R[8]; db.sales = R[9].map(x => ({id: x.id, date: x.created_at, total: +x.total, raw: x.items || []})); }
     if (sess) {
@@ -201,7 +201,7 @@ function paid() {
   if (df && !$('#dok').checked) return toast(t('Подтвердите согласие с условиями|Шарттармен келісуді растаңыз'));
   return act(async () => {
     if (SRV()) { const oid = await OD.order(cart.map(l => ({id: l.id, qty: l.n})), 'Самовывоз'); cart = []; sv('cart', cart); try { if (df) await OD.markDeferred(oid, due, PENI); } catch (e) { go('me', null, 'r'); await pull(true); throw e; } }
-    else { const raw = cart.map(l => { const p = db.p.find(x => x.id == l.id); p.q -= l.n; return {id: p.id, qty: l.n, name: p.n, nameKk: p.k || p.n, price: p.p, debt: p.p * l.n}; }), tot = raw.reduce((s, i) => s + i.debt, 0), id = Date.now() % 1e6; db.orders.unshift({id, phone: sess.phone, name: sess.name, raw, total: tot, addr: 'Самовывоз', status: df ? 'Отсрочка оплаты' : 'Ожидает проверки оплаты', date: today()}); if (df) { debtors.unshift({id: Date.now(), orderId: id, phone: sess.phone, name: sess.name, items: raw, total: tot, dueAt: due, commissionPercent: PENI, paid: false}); sv('debtors', debtors); } cart = []; sv('cart', cart); sav(); }
+    else { const raw = cart.map(l => { const p = db.p.find(x => x.id == l.id); p.q -= l.n; return {id: p.id, qty: l.n, name: p.n, nameKk: p.k || p.n, price: p.p, debt: p.p * l.n}; }), tot = raw.reduce((s, i) => s + i.debt, 0), id = Date.now() % 1e6; db.orders.unshift({id, phone: sess.phone, name: sess.name, raw, total: tot, addr: 'Самовывоз', status: df ? 'Отсрочка оплаты' : 'Ожидает проверки оплаты', date: new Date().toISOString()}); if (df) { debtors.unshift({id: Date.now(), orderId: id, phone: sess.phone, name: sess.name, items: raw, total: tot, dueAt: due, commissionPercent: PENI, paid: false}); sv('debtors', debtors); } cart = []; sv('cart', cart); sav(); }
     if (df) sv('dseen', today() + lang); go('me', null, 'r'); await pull(true); render(); toast(t('✓ Заказ принят|✓ Тапсырыс қабылданды'));
   }, t('Оформляю заказ…|Тапсырыс рәсімделуде…'));
 }
