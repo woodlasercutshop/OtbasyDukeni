@@ -38,6 +38,7 @@ const OD = (() => {
     authed: () => !!token,
     requestReg: (phone, name) => call("POST", "/rest/v1/reg_requests", { phone, name }, { Prefer: "return=minimal" }),
     verifyCode: (phone, code) => call("POST", "/rest/v1/rpc/verify_code", { p_phone: phone, p_code: code }),
+    rpc: (name, args) => call("POST", "/rest/v1/rpc/" + name, args),
     resetPassword: (phone, code, password) => call("POST", "/rest/v1/rpc/reset_password", { p_phone: phone, p_code: code, p_password: password }),
     signUp: (phone, password) => call("POST", "/auth/v1/signup", { email: email(phone), password }),
     async signIn(phone, password) {
