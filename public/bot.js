@@ -40,37 +40,40 @@ const loadScript=u=>new Promise((ok,no)=>{const s=document.createElement('script
 async function readText(src){if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
  const{data}=await Tesseract.recognize(src,'rus+eng');
  return(data.words||[]).filter(w=>w.confidence>55&&/[A-Za-zА-Яа-яЁё]{3,}/.test(w.text)).sort((a,b)=>(b.bbox.y1-b.bbox.y0)-(a.bbox.y1-a.bbox.y0)).slice(0,4).map(w=>w.text.replace(/[^A-Za-zА-Яа-яЁё0-9-]/g,'')).filter(Boolean).join(' ')}
-async function searchDb(q){const L=await Promise.all(OFF.map(async o=>{try{const j=await jget('https://'+o[1]+'/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=5&fields=code,product_name,product_name_ru,brands,quantity,image_front_small_url');return(j.products||[]).filter(p=>p.code).map(p=>({...p,_src:o}))}catch(e){return[]}}));return L.flat()}
-function showRes(list){BR=list;$('#bl').innerHTML=list.length?list.map((p,i)=>`<div class="box row" style="cursor:pointer" onclick="pickRes(${i})"><div class="row" style="justify-content:flex-start">${p.image_front_small_url?`<img class="th" src="${E(p.image_front_small_url)}" alt="" referrerpolicy="no-referrer">`:'<div class="th ph">📦</div>'}<div><b>${E(p.product_name_ru||p.product_name||'—')}</b><br><span class="mu">${E(p.brands||'')} ${E(p.quantity||'')} · ${p._src[3]}</span></div></div><span>›</span></div>`).join(''):`<p class="mu">${t('Ничего не найдено. Измените название и нажмите «Найти».|Ештеңе табылмады. Атауын өзгертіп, «Табу» басыңыз.')}</p>`}
-async function pickRes(i){const p=BR[i];$('#bl').innerHTML='<p class="mu">⏳ …</p>';fillFrom(await byCode(p.code,p._src[0])||p)}
-async function autoCode(){const n=BOTN,c=await scanCode(IMG0);if(!c||n!=BOTN||!$('#bq'))return;$('#bq').value=c;botRun()}
-async function botRun(){const L=$('#bl');if(!L)return;const n=BOTN,ok=()=>n==BOTN&&$('#bl');let q=($('#bq')||{}).value.trim(),read=0;L.innerHTML='<p class="mu"><span class="spin m"></span> '+t('Бот ищет…|Бот іздеуде…')+'</p>';
+let BV={},BQ='';
+// Если категория скрыта в редакторе, выбирается близкая видимая
+const setCat=c=>{const s=$('#fc'),h=v=>[...s.options].some(o=>o.value==v);for(const v of [c,{pc:'tech',furn:'home',pets:'home',stat:'home',auto:'tools',pharm:'beauty'}[c]])if(v&&h(v)){s.value=v;return}};
+// Бот заполняет пустые поля и поля, которые заполнил сам. Текст продавца он не стирает.
+const setB=(i,v)=>{const e=$('#'+i);if(!e||!v)return false;if(e.value.trim()&&e.value!==BV[i]&&AUTO[i]===undefined)return false;e.value=v;BV[i]=v;delete AUTO[i];delete TOUCH[i];return true};
+const nmQ=()=>{const a=($('#fn')||{}).value||'',k=($('#fk')||{}).value||'';return (AUTO.fn===undefined&&a.trim()?a:k.trim()||a).trim()};
+async function autoCode(){const n=BOTN,c=await scanCode(IMG0);if(!c||n!=BOTN||!$('#bq'))return;$('#bq').value=c;botRun(1)}
+const botSay=x=>{const L=$('#bl');if(L)L.innerHTML=`<p class="mu">${x}</p>`};
+function showRes(list,sel){BR=list;const L=$('#bl');if(!L)return;const S={wd:'Викиданные|Уикидеректер',wp:'Википедия|Уикипедия',tpl:'Только список характеристик|Тек сипаттамалар тізімі'};
+ L.innerHTML=`<p class="mu">${t('Нажмите на другой вариант, если этот не подходит:|Бұл сәйкес келмесе, басқа нұсқаны басыңыз:')}</p>`+list.map((p,i)=>`<button type="button" class="res ${i===sel?'on':''}" onclick="pickRes(${i})">${p.img?`<img class="th" src="${E(p.img)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">`:''}<span><b>${E(p.title||p.brand||'—')}${p.qty?', '+E(p.qty):''}</b><small>${E(p.brand||'')}${p.brand?' · ':''}${p.src?p.src[3]:t(S[p.kind])}</small></span></button>`).join('')}
+async function pickRes(i){const r=BR[i],n=++BOTN;if(!r)return;showRes(BR,i);const h=$('#fh');if(h)h.innerHTML=`<span class="spin m"></span> ${t('Заполняю описание и характеристики…|Сипаттамалар толтырылуда…')}`;
+ try{const d=await findData(r,BQ);if(n!=BOTN||!$('#fn'))return;fillRes(d)}catch(e){console.error(e);if(n==BOTN&&h)h.textContent=t('Источник не ответил. Выберите другой вариант.|Дереккөз жауап бермеді. Басқа нұсқаны таңдаңыз.')}}
+async function fillRes(d){
+ let kept=0;if(d.exact&&d.name){const e=$('#fn');if(e.value.trim()!=d.name){e.value=d.name;BV.fn=d.name;delete AUTO.fn;delete TOUCH.fn;if(!TOUCH.fk||!$('#fk').value.trim())$('#fk').value=''}}
+ if(!setB('fd',d.d)&&d.d&&$('#fd').value!==d.d)kept=1;
+ if(!setB('fs',d.sp.join('\n'))&&d.sp.length){const e=$('#fs'),H=e.value.split('\n').map(x=>fNorm(x.split(':')[0])),add=d.sp.filter(x=>!H.includes(fNorm(x.split(':')[0])));if(add.length){e.value=e.value.trim()+'\n'+add.join('\n');delete TOUCH.fsk}}
+ setCat(d.cat);
+ draftSave();trAll();let m1=t('✓ Данные: |✓ Дереккөз: ')+d.src+'. '+t('Проверьте текст. Пустые строки заполните по упаковке или удалите.|Мәтінді тексеріңіз. Бос жолдарды қаптамадан толтырыңыз немесе өшіріңіз.');if(kept)m1+=' '+t('Ваше описание осталось без изменений.|Сіздің сипаттамаңыз өзгерген жоқ.');
+ const say=x=>{const h=$('#fh');if(h)h.textContent=x};say(m1);
+ if(d.code)try{const j=await jget('https://prices.openfoodfacts.org/api/v1/prices?product_code='+d.code+'&currency=KZT&size=20'),v=(j.items||[]).map(x=>+x.price).filter(x=>x>0).sort((a,b)=>a-b);if(v.length&&$('#fp')){AIR=[v[0],v[v.length-1]];if(!$('#fp').value)$('#fp').value=v[v.length>>1];say(m1+' '+t('Цены в Казахстане: |Қазақстандағы бағалар: ')+m(v[0])+' – '+m(v[v.length-1])+'.')}}catch(e){}}
+// byBar: запуск по штрихкоду. Иначе поиск по названию.
+async function botRun(byBar){const L=$('#bl');if(!L)return;const n=++BOTN,ok=()=>n==BOTN&&$('#bl');const bar=($('#bq')||{}).value.trim(),h=$('#fh');if(h)h.textContent='';
+ botSay('<span class="spin m"></span> '+t('Ищу товар в интернете…|Тауар интернеттен ізделуде…'));
  try{
-  if(!q&&IMG0){const code=await scanCode(IMG0);if(code)q=code}
-  if(/^\d{8,14}$/.test(q)){const r=await byCode(q);if(!ok())return;if(r){$('#bl').innerHTML='';return fillFrom(r)}}
-  if(!q&&($('#fn')||{}).value)q=$('#fn').value.trim();
-  if(!q&&IMG0){read=1;L.innerHTML='<p class="mu"><span class="spin m"></span> '+t('Читаю текст на упаковке…|Қаптамадағы мәтін оқылуда…')+'</p>';q=await readText(IMG0)}
-  if(!ok())return;$('#bq').value=q;
-  if(!q){$('#bl').innerHTML=`<p class="mu">${t('Бот не нашёл штрихкод и текст. Введите название и нажмите «Найти».|Бот штрихкод пен мәтінді таппады. Атауын енгізіп, «Табу» басыңыз.')}</p>`;return}
-  const r=await searchDb(q);if(ok())showRes(r)
- }catch(e){console.error(e);if(ok())$('#bl').innerHTML=`<p class="mu">${t('Нет связи с базами. Введите данные вручную.|Базаға қосылу жоқ. Деректерді қолмен енгізіңіз.')}</p>`}}
-async function fillFrom(p){
- if(!$('#fn'))return;const set=setF;
- const nm0=p.product_name_ru||p.product_name||p.generic_name_ru||p.generic_name||'',br=(p.brands||'').split(',')[0].trim(),qty=p.quantity||'',gen=p.generic_name_ru||p.generic_name||'',ing=(p.ingredients_text_ru||p.ingredients_text||'').replace(/_/g,'').trim(),nu=p.nutriments||{};
- let name=nm0;if(br&&!name.toLowerCase().includes(br.toLowerCase()))name+=' '+br;if(qty&&!name.includes(qty))name+=', '+qty;
- const sp=[];if(br)sp.push('Бренд: '+br);if(qty)sp.push('Вес/объём: '+qty);if(p.countries)sp.push('Страна продажи: '+p.countries);if(ing)sp.push('Состав: '+ing.slice(0,300));
- const n1=k=>nu[k]!=null?Math.round(nu[k]*10)/10:null;
- if(n1('energy-kcal_100g')!=null)sp.push('Энергетическая ценность: '+n1('energy-kcal_100g')+' ккал на 100 г');
- const bz=[n1('proteins_100g'),n1('fat_100g'),n1('carbohydrates_100g')];if(bz.every(v=>v!=null))sp.push('Белки / жиры / углеводы: '+bz.join(' / ')+' г на 100 г');
- if(p.packaging)sp.push('Упаковка: '+p.packaging);
- const d=[name+'.',gen&&gen!=nm0?gen+'.':'',br?'Бренд: '+br+'.':'',ing?'В составе: '+ing.slice(0,160)+(ing.length>160?'…':'')+'.':''].filter(Boolean).join(' ');
- set('fn',name);set('fd',d);set('fs',sp.join('\n'));setTimeout(trAll,50);
- const cat=p._src&&p._src[2];if(cat&&cat!='home'&&CATS().some(c=>c.id==cat))$('#fc').value=cat;
- let hint=t('Данные: |Дерек көзі: ')+(p._src?p._src[3]:'')+t(' (открытая база). Проверьте и отредактируйте текст.| (ашық база). Мәтінді тексеріп, өңдеңіз.');
- try{if(p.code){const j=await jget('https://prices.openfoodfacts.org/api/v1/prices?product_code='+p.code+'&currency=KZT&size=20'),v=(j.items||[]).map(x=>+x.price).filter(x=>x>0).sort((a,b)=>a-b);
-  if(v.length){AIR=[v[0],v[v.length-1]];if(!$('#fp').value)$('#fp').value=v[v.length>>1];hint+=' '+t('Цены в KZT: |KZT бағалары: ')+m(v[0])+' – '+m(v[v.length-1])+'.'}
-  else hint+=' '+t('Цены для Казахстана не найдены. Введите цену вручную.|Қазақстан бағалары табылмады. Бағаны қолмен енгізіңіз.')}}catch(e){}
- const h=$('#aih');if(h)h.textContent=hint;const L=$('#bl');if(L)L.innerHTML=''}
+  let code=byBar?bar:'';if(byBar&&!code&&IMG0)code=await scanCode(IMG0)||'';if(!ok())return;
+  if(/^\d{8,14}$/.test(code)){$('#bq').value=code;const r=await byCode(code);if(!ok())return;if(r){BQ=nmQ();showRes([{kind:'off',src:r._src,code,title:r.product_name_ru||r.product_name||code,brand:r.brands||'',qty:r.quantity||''}],0);return pickRes(0)}if(!nmQ())return botSay(t('Штрихкода нет в открытых базах. Введите название и нажмите «Найти в интернете».|Штрихкод ашық базаларда жоқ. Атауын енгізіп, «Интернеттен табу» түймесін басыңыз.'))}
+  let q=byBar&&bar&&!code?bar:nmQ();
+  if(!q&&IMG0){botSay('<span class="spin m"></span> '+t('Читаю текст на упаковке…|Қаптамадағы мәтін оқылуда…'));q=await readText(IMG0);if(!ok())return}
+  if(!q)return botSay(t('Введите название товара.|Тауар атауын енгізіңіз.'));
+  if(!/[а-яё]/i.test(q)&&/[әғқңөұүһі]/i.test(q)||(AUTO.fn!==undefined&&!$('#fn').value.trim())){try{q=await tr(q,'kk','ru')}catch(e){}}
+  BQ=q;const r=await findAll(q);if(!ok())return;
+  if(!r.list.length)return botSay((r.ok?t('Точного совпадения нет. Укажите вид товара и марку, например «Чайник Tefal».|Дәл сәйкестік жоқ. Тауар түрі мен маркасын көрсетіңіз, мысалы «Шәйнек Tefal».'):t('Нет связи с источниками. Проверьте интернет.|Дереккөздермен байланыс жоқ. Интернетті тексеріңіз.')));
+  showRes(r.list,0);pickRes(0)
+ }catch(e){console.error(e);if(ok())botSay(t('Нет связи с источниками. Проверьте интернет.|Дереккөздермен байланыс жоқ. Интернетті тексеріңіз.'))}}
 /* Определение товара по фото на устройстве (бесплатно): модель CLIP сравнивает снимок со списком товаров. */
 const PROD=`rice bag|Рис|Күріш|food|Вес;Сорт;Срок годности
 sunflower oil bottle|Масло подсолнечное|Күнбағыс майы|food|Объём;Тип масла;Срок годности
@@ -216,7 +219,7 @@ souvenir figurine|Сувенир|Кәдесый|gift|Размер;Материа
 const COL={'red':'красный','orange':'оранжевый','yellow':'жёлтый','green':'зелёный','blue':'синий','light blue':'голубой','purple':'фиолетовый','pink':'розовый','white':'белый','black':'чёрный','gray':'серый','brown':'коричневый','beige':'бежевый','gold':'золотой','silver':'серебристый','transparent':'прозрачный'};
 const MAT={'metal':'металл','plastic':'пластик','glass':'стекло','ceramic':'керамика','wood':'дерево','fabric textile':'ткань','paper cardboard':'бумага, картон','rubber':'резина','leather':'кожа','stainless steel':'нержавеющая сталь'};
 let LR=[],LA={};
-const setF=(i,v)=>{const e=$('#'+i);if(e&&v){e.value=v;delete AUTO[i]}};
+const setF=(i,v)=>{const e=$('#'+i);if(e&&v){e.value=v;BV[i]=v;delete AUTO[i];delete TOUCH[i]}};
 async function lensRun(){
  if(!IMG0)return toast(t('Сначала сделайте снимок|Алдымен суретке түсіріңіз'));const n=BOTN;
  try{const [r,col,mat]=await runW('clip',CLW,{b:dBlob(IMG0),q:[[PROD.map(p=>p[0]),'a photo of a {}.'],[Object.keys(COL),'a {} colored object.'],[Object.keys(MAT),'an object made of {}.']]},t('Определяю товар. Форму можно заполнять дальше.|Тауар анықталуда. Форманы толтыра беріңіз.'));
@@ -230,7 +233,7 @@ function lensFill(j){const p=PROD[LR[j].i],food=p[3]=='food',L=[];
  if(LA.col)L.push('Цвет: '+LA.col);if(LA.mat&&!food)L.push('Материал: '+LA.mat);p[4].split(';').forEach(k=>L.push(k+': '));
  ['fn','fk','fd','fdk','fs','fsk'].forEach(i=>{const e=$('#'+i);if(e)e.value=''});
  setF('fn',p[1]);setF('fk',p[2]);setF('fs',L.join('\n'));setF('fd',p[1]+(LA.col&&!food?', '+LA.col:'')+'.');
- if([...$('#fc').options].some(o=>o.value==p[3]))$('#fc').value=p[3];trAll();
+ setCat(p[3]);trAll();
  const h=$('#aih');if(h)h.textContent=t('Цвет и материал бот определил по снимку. Проверьте их. Пустые строки заполните по упаковке.|Түс пен материалды бот сурет бойынша анықтады. Оларды тексеріңіз. Бос жолдарды қаптамадан толтырыңыз.')}
 async function lens(){if(!IMG0)return toast(t('Сначала сделайте снимок|Алдымен суретке түсіріңіз'));
  try{const b=dBlob(IMG0),f=new File([b],'product.jpg',{type:b.type});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else window.open('https://lens.google.com/','_blank','noopener')}catch(e){}}

@@ -49,7 +49,7 @@ function applyTheme() {
   const b = $('#festiveBtn'); if (b) { b.style.display = h && u.fx ? '' : 'none'; b.textContent = h ? em1(h) : ''; b.classList.toggle('on', festive); b.setAttribute('aria-pressed', String(festive)); b.setAttribute('aria-label', t(festive ? 'Выключить анимацию праздника|Мереке анимациясын өшіру' : 'Включить анимацию праздника|Мереке анимациясын қосу')); }
 }
 /* ===== Перевод ru <-> kk: сначала словарь, затем бесплатный сервис MyMemory ===== */
-const DIC = `Вес|Салмағы;Объём|Көлемі;Вес/объём|Салмағы/көлемі;Размер|Өлшемі;Размеры|Өлшемдері;Материал|Материалы;Цвет|Түсі;Состав|Құрамы;Срок годности|Жарамдылық мерзімі;Срок хранения|Сақтау мерзімі;Количество|Саны;Предметов|Зат саны;Мощность|Қуаты;Высота|Биіктігі;Длина|Ұзындығы;Ширина|Ені;Глубина|Тереңдігі;Диаметр|Диаметрі;Бренд|Бренд;Страна|Елі;Страна продажи|Сатылатын елі;Производитель|Өндіруші;Гарантия|Кепілдік;Модель|Моделі;Тип|Түрі;Вид|Түрі;Вид чая|Шай түрі;Сорт|Сорты;Вкус|Дәмі;Жирность|Майлылығы;Аромат|Хош иісі;Назначение|Мақсаты;Наполнитель|Толтырғышы;Ткань|Матасы;Покрытие|Жабыны;Возраст|Жасы;Деталей|Бөлшек саны;Упаковка|Қаптамасы;Сезон|Маусымы;Дозировка|Дозасы;Нагрузка|Жүктемесі;Обивка|Қаптамасы;Режимы|Режимдері;Энергетическая ценность|Энергетикалық құндылығы;Белки / жиры / углеводы|Ақуыз / май / көмірсу;Диагональ|Диагоналі;Диагональ экрана|Экран диагоналі;Разрешение|Ажыратымдылығы;Процессор|Процессоры;Оперативная память|Жедел жады;Память|Жады;Накопитель|Жинақтағышы;Видеокарта|Бейнекартасы;Операционная система|Операциялық жүйесі;Аккумулятор|Аккумуляторы;Основная камера|Негізгі камерасы;Интерфейс|Интерфейсі;Интерфейсы|Интерфейстері;Подключение|Қосылуы;Совместимость|Үйлесімділігі;Формат|Форматы;Количество пакетиков|Пакеттер саны;Количество рулонов|Орам саны;Слойность|Қабат саны;Объём пылесборника|Шаң жинағыш көлемі;Объём чаши|Тостаған көлемі;Загрузка|Жүктемесі;Класс|Класы;Подошва|Табаны;Оттенок|Реңкі;Длина кабеля|Кабель ұзындығы;Тип разъёма|Ажыратқыш түрі;Тип печати|Басып шығару түрі;Тип матрицы|Матрица түрі;Частота обновления|Жаңарту жиілігі;Микрофон|Микрофоны;красный|қызыл;оранжевый|қызғылт сары;жёлтый|сары;зелёный|жасыл;синий|көк;голубой|көгілдір;фиолетовый|күлгін;розовый|қызғылт;белый|ақ;чёрный|қара;серый|сұр;коричневый|қоңыр;бежевый|ақшыл сары;золотой|алтын түсті;серебристый|күміс түсті;прозрачный|мөлдір;металл|металл;пластик|пластик;стекло|шыны;керамика|керамика;дерево|ағаш;ткань|мата;бумага, картон|қағаз, картон;резина|резеңке;кожа|былғары;сталь|болат;нержавеющая сталь|тот баспайтын болат;хлопок|мақта;да|иә;нет|жоқ;Казахстан|Қазақстан;Россия|Ресей;Китай|Қытай;Турция|Түркия;шт|дана;шт.|дана;мес.|ай;лет|жыл;пакетиков|пакет;Скидка|Жеңілдік;Акция|Акция;Новинка|Жаңа;Распродажа|Жаппай сатылым`.split(';').map(x => x.split('|'));
+const DIC = `Вес|Салмағы;Объём|Көлемі;Вес/объём|Салмағы/көлемі;Размер|Өлшемі;Размеры|Өлшемдері;Материал|Материалы;Цвет|Түсі;Состав|Құрамы;Срок годности|Жарамдылық мерзімі;Срок хранения|Сақтау мерзімі;Количество|Саны;Предметов|Зат саны;Мощность|Қуаты;Высота|Биіктігі;Длина|Ұзындығы;Ширина|Ені;Глубина|Тереңдігі;Диаметр|Диаметрі;Бренд|Бренд;Страна|Елі;Страна продажи|Сатылатын елі;Производитель|Өндіруші;Гарантия|Кепілдік;Модель|Моделі;Тип|Түрі;Вид|Түрі;Вид чая|Шай түрі;Сорт|Сорты;Вкус|Дәмі;Жирность|Майлылығы;Аромат|Хош иісі;Назначение|Мақсаты;Наполнитель|Толтырғышы;Ткань|Матасы;Покрытие|Жабыны;Возраст|Жасы;Деталей|Бөлшек саны;Упаковка|Қаптамасы;Сезон|Маусымы;Дозировка|Дозасы;Нагрузка|Жүктемесі;Обивка|Қаптамасы;Режимы|Режимдері;Энергетическая ценность|Энергетикалық құндылығы;Белки / жиры / углеводы|Ақуыз / май / көмірсу;Диагональ|Диагоналі;Диагональ экрана|Экран диагоналі;Разрешение|Ажыратымдылығы;Процессор|Процессоры;Оперативная память|Жедел жады;Память|Жады;Накопитель|Жинақтағышы;Видеокарта|Бейнекартасы;Операционная система|Операциялық жүйесі;Аккумулятор|Аккумуляторы;Основная камера|Негізгі камерасы;Интерфейс|Интерфейсі;Интерфейсы|Интерфейстері;Подключение|Қосылуы;Совместимость|Үйлесімділігі;Формат|Форматы;Количество пакетиков|Пакеттер саны;Количество рулонов|Орам саны;Слойность|Қабат саны;Объём пылесборника|Шаң жинағыш көлемі;Объём чаши|Тостаған көлемі;Загрузка|Жүктемесі;Класс|Класы;Подошва|Табаны;Оттенок|Реңкі;Длина кабеля|Кабель ұзындығы;Тип разъёма|Ажыратқыш түрі;Тип печати|Басып шығару түрі;Тип матрицы|Матрица түрі;Частота обновления|Жаңарту жиілігі;Микрофон|Микрофоны;красный|қызыл;оранжевый|қызғылт сары;жёлтый|сары;зелёный|жасыл;синий|көк;голубой|көгілдір;фиолетовый|күлгін;розовый|қызғылт;белый|ақ;чёрный|қара;серый|сұр;коричневый|қоңыр;бежевый|ақшыл сары;золотой|алтын түсті;серебристый|күміс түсті;прозрачный|мөлдір;металл|металл;пластик|пластик;стекло|шыны;керамика|керамика;дерево|ағаш;ткань|мата;бумага, картон|қағаз, картон;резина|резеңке;кожа|былғары;сталь|болат;нержавеющая сталь|тот баспайтын болат;хлопок|мақта;да|иә;нет|жоқ;Казахстан|Қазақстан;Россия|Ресей;Китай|Қытай;Турция|Түркия;шт|дана;шт.|дана;мес.|ай;лет|жыл;пакетиков|пакет;Источник|Дереккөз;Википедия, CC BY-SA 4.0|Уикипедия, CC BY-SA 4.0;Подсветка|Жарықтандыру;есть|бар;Год выпуска|Шыққан жылы;Толщина|Қалыңдығы;Дизайн|Дизайны;Комплектация|Жиынтығы;Комплект|Жиынтық;Управление|Басқару;Напряжение|Кернеуі;Уровень шума|Шу деңгейі;Дополнительно|Қосымша;Особенности|Ерекшеліктері;Форма|Пішіні;Форма выпуска|Шығарылу түрі;Количество в упаковке|Қаптамадағы саны;Вес упаковки|Қаптама салмағы;Беспроводная связь|Сымсыз байланыс;Камера|Камера;Экран|Экран;Ёмкость|Сыйымдылығы;Емкость|Сыйымдылығы;Ёмкость аккумулятора|Аккумулятор сыйымдылығы;Пол|Жынысы;Размер упаковки|Қаптама өлшемі;Условия хранения|Сақтау шарттары;Способ применения|Қолдану тәсілі;Скидка|Жеңілдік;Акция|Акция;Новинка|Жаңа;Распродажа|Жаппай сатылым`.split(';').map(x => x.split('|'));
 const lc = s => String(s).toLocaleLowerCase('ru-RU').trim();
 let DM = null, TC = null;
 function dict(s, to) {
@@ -59,21 +59,23 @@ function dict(s, to) {
 const HASL = /[A-Za-zА-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі]/, UNITS = /^[\d\s.,×xх*\/%+–-]*(кг|г|гр|л|мл|см|мм|м|Вт|кВт|В|Гц|ГБ|ТБ|мАч|ккал|₸)?\.?$/i;
 async function mm(s, from, to) {
   const c = new AbortController(), id = setTimeout(() => c.abort(), 9000);
-  try { const r = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(s) + '&langpair=' + from + '|' + to, {signal: c.signal}), j = await r.json(), v = j && j.responseData && j.responseData.translatedText;
+  try { const r = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(s) + '&langpair=' + from + '|' + to, {signal: c.signal}), j = await r.json(), mt = ((j && j.matches) || []).find(x => x['created-by'] == 'MT!'), v = (mt && mt.translation) || (j && j.responseData && j.responseData.translatedText);
     if (+j.responseStatus != 200 || !v || /MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID/i.test(v)) throw new Error('limit');
-    const e = document.createElement('textarea'); e.innerHTML = v; return e.value.trim();
+    const e = document.createElement('textarea'); e.innerHTML = v; let z = e.value.replace(/^[\s&#*:;,.–—-]+/, '').trim(); if (!/[.!?:]$/.test(s)) z = z.replace(/[.:;]$/, ''); if (!z) throw new Error('empty'); const f = s.trim()[0]; return f != f.toLowerCase() ? z[0].toUpperCase() + z.slice(1) : z;
   } finally { clearTimeout(id); }
 }
 async function trPiece(s, from, to) {
   const m0 = s.match(/^(\s*)([\s\S]*?)(\s*)$/), b = m0[2]; if (!b || !HASL.test(b) || UNITS.test(b)) return s;
-  let v = dict(b, to);
+  let v = dict(b, to); if (!v && !/[А-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі]{3}/.test(b)) return s; // марки и модели не переводятся
   if (!v) { TC = TC || ld('tr', {}); const k = to + ':' + b; v = TC[k]; if (!v) { v = await mm(b, from, to); const ks = Object.keys(TC); if (ks.length > 300) ks.slice(0, 100).forEach(x => delete TC[x]); TC[k] = v; sv('tr', TC); } }
   return m0[1] + v + m0[3];
 }
 async function trLine(l, from, to) {
+  if (MEM[to + ':' + l.trim()]) return MEM[to + ':' + l.trim()];
   const c = l.match(/^([^:]{1,40}):\s*(.*)$/);
   if (c) { const a = await trPiece(c[1], from, to); if (!c[2]) return a + ': '; const n = c[2].match(/^([\d\s.,×xх]+)\s*([^\d\s]+)$/), un = n && dict(n[2], to); return a + ': ' + (un ? n[1].trim() + ' ' + un.toLowerCase() : await trPiece(c[2], from, to)); }
   const w = dict(l, to); if (w) return w;
+  const pt = l.trim().replace(/\.$/, '').split(/,\s+/); if (pt.length > 1) { const D = pt.map(x => dict(x, to)); if (D.every(Boolean)) return D.join(', ') + (/\.\s*$/.test(l) ? '.' : ''); }
   // Название из списка товаров плюс хвост: «Рис 5 кг» -> «Күріш 5 кг»
   const x = l.match(/^(\D{2,}?)\s+(\d.*)$/); if (x) { const a = dict(x[1], to); if (a) { const u2 = x[2].match(/^([\d.,\s×xх]+)\s*(\D+)$/), un = u2 && dict(u2[2], to); if (un || UNITS.test(x[2])) return a + ' ' + (un ? u2[1].trim() + ' ' + un.toLowerCase() : x[2]); } }
   const out = []; let cur = ''; for (const p of l.split(/(?<=[.!?;])\s+/).flatMap(q => q.length > 230 ? q.match(/.{1,230}(?:\s|$)|.{1,230}/g) : [q])) { if ((cur + ' ' + p).length > 230) { out.push(cur); cur = p; } else cur = cur ? cur + ' ' + p : p; } if (cur) out.push(cur);
@@ -81,22 +83,33 @@ async function trLine(l, from, to) {
 }
 async function tr(s, from, to) { const r = []; for (const l of String(s || '').split('\n')) r.push(l.trim() ? await trLine(l, from, to) : l); return r.join('\n'); }
 /* Пары полей. Поле, которое заполнил перевод, меняется вместе с исходным. Поле, исправленное человеком, не меняется. */
-let PAIR = {}, AUTO = {}, TRT = {}, TRJ = 0;
-function pairs(o) { PAIR = {}; AUTO = {}; TRJ++; for (const a in o) { PAIR[a] = [o[a], 'ru', 'kk']; PAIR[o[a]] = [a, 'kk', 'ru']; } }
-const pairFree = id => { const e = $('#' + id); return e && (!e.value.trim() || e.value === AUTO[id]); };
-function trIn(id) { delete AUTO[id]; clearTimeout(TRT[id]); TRT[id] = setTimeout(() => trPair(id), 1200); }
-async function trPair(id, loud) {
-  clearTimeout(TRT[id]); const p = PAIR[id], e = $('#' + id), j = TRJ; if (!p || !e) return true; const v = e.value.trim(), [o, from, to] = p;
-  if (!v) { if (AUTO[o] !== undefined && $('#' + o) && $('#' + o).value === AUTO[o]) { $('#' + o).value = ''; } return true; }
-  if (!pairFree(o)) return true; const n = $('#trs'); if (n) n.innerHTML = `<span class="spin m"></span> ${t('Перевожу…|Аударылуда…')}`;
-  try { const r = await tr(v, from, to); if (j != TRJ || !$('#' + id) || $('#' + id).value.trim() != v || !pairFree(o)) return true; $('#' + o).value = r; AUTO[o] = r; if (n) n.textContent = t('✓ Перевод готов. Проверьте его.|✓ Аударма дайын. Тексеріңіз.'); $('#' + o).dispatchEvent(new Event('change')); return true; }
-  catch (x) { if (n) n.textContent = t('Переводчик не ответил. Введите второй язык вручную или нажмите «Перевести» позже.|Аудармашы жауап бермеді. Екінші тілді қолмен енгізіңіз немесе кейінірек «Аудару» түймесін басыңыз.'); return false; }
+let PAIR = {}, AUTO = {}, TOUCH = {}, MEM = {}, LAST = {}, TRT = {}, TRJ = 0;
+function pairs(o) { PAIR = {}; AUTO = {}; TOUCH = {}; MEM = {}; LAST = {}; TRJ++; const j = TRJ; for (const a in o) { PAIR[a] = [o[a], 'ru', 'kk']; PAIR[o[a]] = [a, 'kk', 'ru']; } setTimeout(() => { if (j == TRJ) for (const a in o) memo(a); }); }
+// Строки, которые не менялись, сохраняют свой прежний перевод
+function memo(a) { const e = $('#' + a), k = $('#' + PAIR[a][0]); if (!e || !k) return; const x = e.value.split('\n'), y = k.value.split('\n'); if (e.value.trim() && k.value.trim() && x.length == y.length) x.forEach((l, i) => { if (l.trim() && y[i].trim()) { MEM['kk:' + l.trim()] = y[i]; MEM['ru:' + y[i].trim()] = l; } }); }
+const pairKey = id => { const p = PAIR[id]; return p[1] == 'ru' ? id : p[0]; };
+// Второй язык меняется всегда, пока продавец сам его не исправил
+const pairFree = id => { const e = $('#' + id); return e && (!e.value.trim() || !TOUCH[id]); };
+function trIn(id) { const p = PAIR[id]; if (!p) return; delete AUTO[id]; const e = $('#' + id); TOUCH[id] = !!e.value.trim(); LAST[pairKey(id)] = id; clearTimeout(TRT[id]); TRT[id] = setTimeout(() => trPair(id), 1000); if (!pairFree(p[0])) trSay(t('Вы исправили второй язык сами. Чтобы заменить его, нажмите «Перевести».|Екінші тілді өзіңіз түзеттіңіз. Оны ауыстыру үшін «Аудару» түймесін басыңыз.')); }
+const trSay = (x, w) => { const n = $('#trs'); if (n) n.innerHTML = (w ? '<span class="spin m"></span> ' : '') + x; };
+async function trPair(id, force) {
+  clearTimeout(TRT[id]); delete TRT[id]; const p = PAIR[id], e = $('#' + id), j = TRJ; if (!p || !e) return true; const v = e.value.trim(), [o, from, to] = p, oe = $('#' + o);
+  if (!force && !pairFree(o)) return true; if (!v) { if (oe && !TOUCH[o]) { oe.value = ''; delete AUTO[o]; } return true; }
+  if (AUTO[o] !== undefined && AUTO[o].src === v && oe.value === AUTO[o].v) return true;
+  trSay(t('Перевожу…|Аударылуда…'), 1);
+  try { const r = await tr(v, from, to); if (j != TRJ || !$('#' + id) || $('#' + id).value.trim() != v || (!force && !pairFree(o))) return true; $('#' + o).value = r; AUTO[o] = {v: r, src: v}; delete TOUCH[o]; trSay(t('✓ Перевод готов. Проверьте его.|✓ Аударма дайын. Тексеріңіз.')); if (typeof draftSave == 'function') draftSave(); return true; }
+  catch (x) { console.warn('translate', x); trSay(/limit/.test(x.message) ? t('Дневной лимит бесплатного переводчика закончился. Введите второй язык вручную.|Тегін аудармашының күндік шегі бітті. Екінші тілді қолмен енгізіңіз.') : t('Переводчик не ответил. Проверьте интернет и нажмите «Перевести».|Аудармашы жауап бермеді. Интернетті тексеріп, «Аудару» түймесін басыңыз.')); return false; }
 }
-// Заполнить все пустые вторые языки перед сохранением. Не дольше 12 секунд.
-async function trAll() { let ok = true; const f = (async () => { for (const id in PAIR) { const e = $('#' + id); if (e && e.value.trim() && AUTO[id] === undefined && !(await trPair(id))) ok = false; } })(); await Promise.race([f, new Promise(r => setTimeout(() => { ok = false; r(); }, 12000))]); return ok; }
+// Перевести всё, что изменилось или пусто. force: кнопка «Перевести» заменяет и исправленный вручную второй язык.
+async function trAll(force) {
+  let ok = true; const f = (async () => { for (const a in PAIR) { if (PAIR[a][1] != 'ru') continue; const b = PAIR[a][0], ea = $('#' + a), eb = $('#' + b); if (!ea || !eb) continue; const va = ea.value.trim(), vb = eb.value.trim(); if (!va && !vb) continue;
+    let id = LAST[a] || (va ? a : b); if (!$('#' + id).value.trim()) id = id == a ? b : a; const o = PAIR[id][0], stale = LAST[a] || TRT[id] !== undefined || (typeof BV == 'object' && BV[id] !== undefined && BV[id] === $('#' + id).value);
+    if (!$('#' + o).value.trim() || stale) if (!(await trPair(id, force === true && !!LAST[a]))) ok = false; } })();
+  await Promise.race([f, new Promise(r => setTimeout(() => { ok = false; r(); }, 15000))]); return ok;
+}
 const two = (r, k) => { const c = s => String(s || '').trim().replace(/\|/g, '/'); r = c(r); k = c(k); return !r && !k ? '' : (r || k) + '|' + (k || r); };
 const half = (s, i) => { const a = String(s || '').split('|'); return a.length > 1 ? a[i] : i ? '' : a[0]; };
-const trBtn = () => `<div class="row" style="margin-top:8px"><span class="mu gr" id="trs" role="status">${t('Второй язык заполняется сам.|Екінші тіл өзі толады.')}</span><button class="bt g a" type="button" onclick="trAll()">🌐 ${t('Перевести|Аудару')}</button></div>`;
+const trBtn = () => `<div class="row" style="margin-top:8px"><span class="mu gr" id="trs" role="status">${t('Второй язык заполняется сам.|Екінші тіл өзі толады.')}</span><button class="bt g a" type="button" onclick="trAll(true)">🌐 ${t('Перевести|Аудару')}</button></div>`;
 const bi = (id, id2, label, v, v2, area) => { const f = (i, l, x) => `<label for="${i}">${t(label)} (${l})</label>${area ? `<textarea id="${i}" oninput="trIn('${i}')">${E(x ?? '')}</textarea>` : `<input id="${i}" value="${E(x ?? '')}" oninput="trIn('${i}')">`}`; return lang == 'kk' ? f(id2, 'қаз.', v2) + f(id, 'рус.', v) : f(id, 'рус.', v) + f(id2, 'қаз.', v2); };
 /* ===== Редактор разработчика ===== */
 let EH = 'ny', ET = 'heroT', EO = {0: 1};
