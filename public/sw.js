@@ -1,5 +1,5 @@
 // Сначала сеть, затем копия. Приложение открывается и без интернета.
-const C='jasmin-v16',F=['./','index.html','style.css','app.js','bot.js','find.js','xlsx.js','admin.js','push.js','badge.png','theme.js','info.js','api.js','config.js','qrcode.min.js','manifest.json','icon.svg','icon-192.png','icon-512.png','img/home.jpg','img/winter.jpg','img/gifts.jpg','img/interior.jpg'];
+const C='jasmin-v17',F=['./','index.html','style.css','app.js','bot.js','find.js','xlsx.js','admin.js','push.js','badge.png','theme.js','info.js','api.js','config.js','qrcode.min.js','manifest.json','icon.svg','icon-192.png','icon-512.png','img/home.jpg','img/winter.jpg','img/gifts.jpg','img/interior.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(F.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>0)))));self.skipWaiting()});
 // На этом сайте работают и другие приложения. Удаляются только старые копии «Жасмин»: jasmin-v… и od-v….
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>/^(jasmin|od)-v\d+$/.test(x)&&x!=C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
