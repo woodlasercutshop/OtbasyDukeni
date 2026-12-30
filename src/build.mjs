@@ -25,3 +25,5 @@ const r = await build({ entryPoints: [HERE + '/server.mjs'], bundle: true, platf
   banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" } });
 console.log(app, fs.statSync(OUT + '/server.mjs').size, r.warnings.length);
 }
+// Приложения без базы.
+fs.rmSync(`${ROOT}/scanner`, { recursive: true, force: true }); fs.mkdirSync(`${ROOT}/scanner`, { recursive: true }); fs.copyFileSync(HERE + '/static.mjs', `${ROOT}/scanner/server.mjs`);

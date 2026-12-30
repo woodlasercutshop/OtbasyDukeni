@@ -61,12 +61,13 @@ APPS = {
         'tables': ['bot.' + t for t in ('settings', 'sites', 'staff', 'people', 'channels', 'problems', 'queue', 'hits')], 'push': None, 'buckets': (), 'count': (), 'probe': None},
 }
 ONE = '%APP%'                          # эта программа управляет только этим приложением
+APPS['scanner'] = {'title': 'Scanner Product', 'cmd': 'scanner', 'home': ('ScannerProduct', 'home-server'), 'path': '/ScannerProduct', 'repo': 'ScannerProduct', 'sub': '', 'guard': 'protect.js', 'config': None, 'sw': False, 'db': False, 'probe': None, 'count': ()}
 APPS['zharnama'] = {'title': 'ShielyZharnama', 'cmd': 'zharnama', 'home': ('ShielyZharnama', 'home-server'), 'path': '/ShielyZharnama', 'repo': 'ShielyZharnama', 'sub': '', 'guard': 'protect.js', 'config': None, 'sw': False,
     'patch': (('index.html', rb"const SB='https://[a-z]{20}\.supabase\.co',KEY='[\w.-]+';", "const SB=location.origin+'/ShielyZharnama',KEY='home';"),),
     'src': 'zharnama', 'schemas': ('public', 'app'), 'public': None, 'sig': 'a0106692c1ed02a1f53250f402573ddd',
     'tables': ['public.' + t for t in ('users', 'staff', 'sessions', 'act_requests', 'audit_log', 'attempts', 'ads', 'payments', 'subs', 'chat_threads', 'chat_msgs', 'cfg')],
     'push': None, 'buckets': ('ads',), 'count': (('Объявлений', 'public.ads'), ('Оплат', 'public.payments')), 'probe': ('/rest/v1/rpc/get_public', b'{}', b'"ads"')}
-OK_PATH = re.compile(r'^(?!(?:demo|tools|supabase|\.github)/)(?:[\w-]+/)*[\w-][\w.-]*\.(?:html|js|css|json|webmanifest|woff2|png|jpe?g|webp|svg|ico|txt)$')
+OK_PATH = re.compile(r'^(?!(?:demo|tools|supabase|\.github)/)(?:[\w-]+/)*[\w-][\w.-]*\.(?:html|js|css|json|webmanifest|woff2|png|jpe?g|webp|svg|ico|txt|bin)$')
 MAX_FILE, MAX_ALL = 12 << 20, 200 << 20
 
 
@@ -323,7 +324,7 @@ def fetch():
             files, tag = got
             if name == 'server':
                 files = {n[len(APP) + 1:]: b for n, b in files.items() if re.fullmatch(re.escape(APP) + r'/(server\.mjs|db/\d{3}_\w+\.sql)', n)}
-                if 'server.mjs' not in files or len(files) < 3:
+                if 'server.mjs' not in files or (A.get('db', True) and len(files) < 3):
                     raise ValueError('нет файлов сервера')
             else:
                 sub, guard, mark = A['sub'], A['guard'], re.compile(rb'u\.origin\s*!==\s*location\.origin')
@@ -385,7 +386,8 @@ def apply():
         return
     old = os.readlink(cur) if os.path.islink(cur) else ''
     try:
-        schema(f'{srv}/{ver}/db')
+        if A.get('db', True):
+            schema(f'{srv}/{ver}/db')
         point(cur, ver)
         run('systemctl', 'restart', UNIT + '.service')
         if not healthy():
@@ -462,6 +464,8 @@ def psql(text, user='', db='', port=None, **v):
 
 
 def kv(k, v=None):
+    if not A.get('db', True):
+        return 'live' if k == 'mode' else ''
     if v is None:
         return psql("select value from home.kv where key = :'k';", k=k)
     psql("insert into home.kv values (:'k', :'v') on conflict (key) do update set value = excluded.value;", k=k, v=v)
@@ -481,8 +485,8 @@ def schema(folder):
 
 
 def packages():
-    need = []
-    if not pg_port():
+    need, db = [], A.get('db', True)
+    if db and not pg_port():
         need.append('postgresql')
     if not os.path.exists('/usr/bin/node'):
         need.append('nodejs')
@@ -494,6 +498,8 @@ def packages():
     v = run('/usr/bin/node', '--version')
     if int(re.match(r'v(\d+)', v).group(1)) < 20:
         stop('Нужен Node.js 20 или новее. На сервере стоит ' + v.strip())
+    if not db:
+        return 0
     for _ in range(30):
         if p := pg_port():
             return p
@@ -502,11 +508,13 @@ def packages():
 
 
 def make_base(port):
-    """Своя база и свой пользователь. Другие магазины не могут открыть эту базу."""
+    """Своя база и свой пользователь. Другие приложения не могут открыть эту базу."""
     try:
         pwd.getpwnam(USER)
     except KeyError:
         run('useradd', '--system', '--user-group', '--no-create-home', '--home-dir', DATA, '--shell', '/usr/sbin/nologin', USER)
+    if not A.get('db', True):
+        return
     q = lambda t: psql(t, 'postgres', 'postgres', port)
     for r, opt in (('anon', 'nologin'), ('authenticated', 'nologin'), ('service_role', 'nologin bypassrls'), (USER, 'login connection limit 20')):
         if not q(f"select 1 from pg_roles where rolname = '{r}';"):
@@ -803,12 +811,17 @@ def port_busy():
 
 
 def serve(public):
-    """Добавляет путь магазина. Порт уже открыт для всех: он остаётся открытым, другие магазины не меняются."""
-    before, was = handlers()
-    if public and not was and any(p != A['path'] and not re.fullmatch(r'unix:/run/shop-[\w-]+/http\.sock', v) for p, v in before.items()):
-        stop(f'На порту {PORT} стоит другое приложение, закрытое для всех. Порт открывается целиком. Ничего не изменено. Пришлите снимок этого текста.')
-    public = public or was
-    r = subprocess.run(['tailscale', 'funnel' if public else 'serve', '--bg', '--yes', f'--https={PORT}', '--set-path=' + A['path'], 'unix:' + SOCK], stdin=subprocess.DEVNULL, capture_output=True, text=True)
+    """Добавляет путь приложения. Порт уже открыт для всех: он остаётся открытым, другие приложения не меняются."""
+    want = public
+    for n in range(6):                       # другая программа может менять адреса в ту же секунду
+        before, was = handlers()
+        if want and not was and any(p != A['path'] and not re.fullmatch(r'unix:/run/shop-[\w-]+/http\.sock', v) for p, v in before.items()):
+            stop(f'На порту {PORT} стоит другое приложение, закрытое для всех. Порт открывается целиком. Ничего не изменено. Пришлите снимок этого текста.')
+        public = want or was
+        r = subprocess.run(['tailscale', 'funnel' if public else 'serve', '--bg', '--yes', f'--https={PORT}', '--set-path=' + A['path'], 'unix:' + SOCK], stdin=subprocess.DEVNULL, capture_output=True, text=True)
+        if not r.returncode or 'etag mismatch' not in r.stdout + r.stderr:
+            break
+        time.sleep(1 + secrets.randbelow(20) / 10)
     after, now = handlers()
     if r.returncode or not ours() or now != public or any(after.get(p) != v for p, v in before.items()):
         stop('Tailscale не открыл адрес. Если ниже есть ссылка, откройте её. Потом повторите команду. Если ссылки нет, пришлите снимок.\n' + (r.stdout + r.stderr).strip()[-600:])
@@ -820,7 +833,7 @@ def answer(url):
             return b'"ok":true' in get(url + '/health', tries=1) or 'бот не отвечает'
         if b'protect.js' not in get(url + '/', tries=1):
             return 'открывается не та страница'
-        return probe_ok(get(url + A['probe'][0], A['probe'][1], 1)) or 'база не отвечает'
+        return not A['probe'] or probe_ok(get(url + A['probe'][0], A['probe'][1], 1)) or 'база не отвечает'
     except Exception as e:
         return str(e)
 
@@ -832,10 +845,42 @@ def wait_answer(url):
     return r
 
 
+def stores():
+    """Сканер пишет в магазин на этом ноутбуке, если магазин открыт здесь для всех. Иначе он пишет по прежнему адресу."""
+    host, found, now = ts_ready()[0], {}, APP
+    cfg = ts_json('serve', 'status')
+    for hp, web in (cfg.get('Web') or {}).items():
+        if not (cfg.get('AllowFunnel') or {}).get(hp):
+            continue
+        port = hp.rpartition(':')[2]
+        base, have = f'https://{host}' + ('' if port == '443' else ':' + port), web.get('Handlers') or {}
+        to = lambda p: (have.get(p) or {}).get('Proxy') or ''
+        if to('/') == 'unix:/run/wlc/http.sock' and os.path.exists('/var/lib/wlc/moved'):
+            found['wlc'] = {'api': base + '/WoodLasercutQazaqstan', 'rel': True}
+        if to('/Rise') and os.path.exists('/etc/systemd/system/rise.service'):
+            found['rise'] = {'api': base + '/Rise'}
+        if to('/Jasmin') == 'unix:/run/shop-jasmin/http.sock' and installed('jasmin'):
+            use('jasmin')
+            if kv('mode') == 'live':
+                found['jasmin'] = {'url': base + '/Jasmin', 'key': 'home'}
+            use(now)
+    f = DATA + '/stores.json'
+    # Адрес пропал на минуту: сканер не возвращается к прежней базе, пока магазин стоит на этом ноутбуке.
+    unit = {'wlc': 'wlc', 'rise': 'rise', 'jasmin': 'shop-jasmin'}
+    for k, v in (json.load(open(f)) if os.path.exists(f) else {}).items():
+        if k not in found and k in unit and os.path.exists(f'/etc/systemd/system/{unit[k]}.service'):
+            found[k] = v
+    text = json.dumps(found)
+    if not os.path.exists(f) or open(f).read() != text:
+        write(f, text)
+
+
 def keep():
     """Другая программа на общем порту может убрать весь порт. Проверка возвращает адрес этого приложения."""
     if not installed(APP) or not kv('mode'):
         return
+    if APP == 'scanner':
+        stores()
     have, public = handlers()
     if have.get(A['path']) == 'unix:' + SOCK or have.get(A['path']):
         return                               # адрес на месте или занят: ничего не меняется
@@ -867,7 +912,7 @@ def install():
     host, ips = ts_ready()
     if port_busy():
         stop(f'Порт {PORT} занят другой программой. Ничего не изменено. Пришлите снимок этого текста.')
-    print(f'2/6 Готовлю программы и свою базу {USER}', flush=True)
+    print('2/6 Готовлю программы' + (f' и свою базу {USER}' if A.get('db', True) else ''), flush=True)
     db, url = packages(), f'https://{host}:{PORT}{A["path"]}'
     make_base(db)
     os.makedirs(LIB, exist_ok=True)
@@ -886,16 +931,19 @@ def install():
     update()
     if not healthy():
         stop(f'Сервер приложения не отвечает. Введите: sudo journalctl -u {UNIT} -n 20 --no-pager')
-    print('4/6 Переношу данные')
-    if kv('mode') == 'live':
+    if not A.get('db', True):
+        print('4/6 Записываю адреса магазинов')
+        stores()
+    elif print('4/6 Переношу данные') or kv('mode') == 'live':
         print('    Приложение уже работает здесь. Данные не меняю.')
     else:
         sync()
-    run('systemctl', 'enable', '--now', UNIT + '-update.timer', UNIT + '-copy.timer', UNIT + '-keep.timer')
-    backup('после установки')
+    run('systemctl', 'enable', '--now', UNIT + '-update.timer', UNIT + '-keep.timer', *([UNIT + '-copy.timer'] if A.get('db', True) else []))
+    if A.get('db', True):
+        backup('после установки')
     print(f'5/6 Открываю адрес {A["path"]}')
     if not ours():
-        serve(False)
+        serve(not A.get('db', True) and not handlers()[0])
     print('6/6 Проверяю адрес. Первый раз это занимает до двух минут', flush=True)
     wait_answer(url)
     bot_link()
@@ -952,6 +1000,11 @@ def status():
     print(f'{A["title"]}: ' + ('ГОТОВО' if res is True else 'НЕ ОТВЕЧАЕТ: ' + str(res)))
     print(f'  Адрес:  {url}/' if A['repo'] else '  Адрес:  не нужен, бот пишет в Telegram')
     print('  Режим:  ' + {'live': 'рабочий, ОТКРЫТ ДЛЯ ВСЕХ' if handlers()[1] else 'рабочий, закрыт для других', 'check': 'проверка, виден только в вашей сети Tailscale'}.get(mode, 'данных ещё нет'))
+    if not A.get('db', True):
+        s = json.load(open(DATA + '/stores.json')) if os.path.exists(DATA + '/stores.json') else {}
+        print('  База:   не нужна. Входы и черновики хранит телефон.')
+        print('  Магазины на этом ноутбуке: ' + (', '.join({'jasmin': '«Жасмин»', 'rise': 'Rise', 'wlc': 'WoodLasercut'}[x] for x in s) or 'ещё нет'))
+        return
     print(f'  База:   {USER}, только для этого приложения.' + ''.join(f' {n}: {psql(f"select count(*) from {t};")}.' for n, t in A['count']))
     last = (copies() or [''])[0]
     print('  Копия:  каждый день' + (', последняя ' + re.sub(r'^(\d+)-(\d+)-(\d+)_(\d+)-(\d+)-\d+$', r'\3.\2.\1 \4:\5', last) if last else ''))
@@ -966,7 +1019,7 @@ def switch(on):
 
 
 def remove():
-    if installed(APP) and pg_port():
+    if installed(APP) and A.get('db', True) and pg_port():
         backup('до удаления')
     if shutil.which('tailscale') and ours():
         public = handlers()[1]
@@ -981,12 +1034,15 @@ def remove():
     if os.path.islink(STAGE):
         os.unlink(STAGE)
     print(f'{A["title"]}: приложение убрано. Другие приложения и сайты не изменены.')
-    print(f'Данные остались: база {USER}, фото в {DATA}, копии в {COPIES}.')
+    if A.get('db', True):
+        print(f'Данные остались: база {USER}, фото в {DATA}, копии в {COPIES}.')
 
 
 def main():
     use(ONE)
     cmd, args = (sys.argv[1:] or ['status'])[0], sys.argv[2:]
+    if not A.get('db', True) and cmd in ('sync', 'live', 'backup', 'backups', 'restore'):
+        stop('Это приложение не имеет базы. Команда не нужна.')
     todo = {'install': install, 'status': status, 'sync': lambda: (sync(), status()), 'live': live, 'update': lambda: (update(), status()), 'backup': backup, 'fetch': fetch, 'apply': apply, 'keep': keep, 'secret': secret,
             'start': lambda: switch(True), 'stop': lambda: switch(False), 'backups': backups, 'remove': remove, 'restore': lambda: restore(*args[:1])}.get(cmd)
     if not todo:
