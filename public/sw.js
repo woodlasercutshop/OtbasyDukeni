@@ -1,9 +1,10 @@
+// Видео (mp4) идут мимо копии: телефон берёт их частями.
 // Сначала сеть, затем копия. Приложение открывается и без интернета.
-const C='jasmin-v19',F=['./','index.html','style.css','protect.js','app.js','bot.js','find.js','xlsx.js','admin.js','push.js','badge.png','theme.js','info.js','api.js','config.js','qrcode.min.js','manifest.json','icon.svg','icon-192.png','icon-512.png','img/home.jpg','img/winter.jpg','img/gifts.jpg','img/interior.jpg'];
+const C='jasmin-v20',F=['./','index.html','style.css','protect.js','app.js','bot.js','find.js','xlsx.js','admin.js','push.js','badge.png','theme.js','info.js','video.js','api.js','config.js','qrcode.min.js','manifest.json','icon.svg','icon-192.png','icon-512.png','img/home.jpg','img/winter.jpg','img/gifts.jpg','img/interior.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(F.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>0)))));self.skipWaiting()});
 // На этом сайте работают и другие приложения. Удаляются только старые копии «Жасмин»: jasmin-v… и od-v….
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>/^(jasmin|od)-v\d+$/.test(x)&&x!=C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!='GET'||u.origin!==location.origin)return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const c=r.clone();e.waitUntil(caches.open(C).then(x=>x.put(e.request,c)))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||(e.request.mode=='navigate'?caches.match('index.html'):Response.error()))))});
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!='GET'||u.origin!==location.origin||/\.mp4$/.test(u.pathname))return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const c=r.clone();e.waitUntil(caches.open(C).then(x=>x.put(e.request,c)))}return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||(e.request.mode=='navigate'?caches.match('index.html'):Response.error()))))});
 
 // Уведомления. Телефон запускает этот код сам, даже если приложение закрыто.
 self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(x){}const o={body:d.b||'',icon:'icon-192.png',badge:'badge.png',tag:d.tag||'jasmin',renotify:true,vibrate:[300,150,300,150,300],timestamp:Date.now(),requireInteraction:/^(r|o|d)$/.test(d.tab||''),data:{tab:d.tab||''}};
