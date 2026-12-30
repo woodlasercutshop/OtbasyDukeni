@@ -304,6 +304,8 @@ async function serve(q, s) {
   const ip = String(q.headers['x-forwarded-for'] || '').split(',').pop().trim() || 'local', h = new Headers();
   if (busy('all:' + ip, 900, 60000)) { s.writeHead(429, { ...CORS, 'Retry-After': '60' }); return s.end('{"message":"Too many requests"}'); }
   for (const [k, v] of Object.entries(q.headers)) if (!/^(host|connection|transfer-encoding|content-length|expect|upgrade|keep-alive|x-forwarded-for)$/.test(k)) h.set(k, Array.isArray(v) ? v.join(', ') : v);
+  // Страница на этом же адресе: браузер не пишет Origin в запрос GET. Функция штрихкодов ждёт адрес сайта.
+  if (!h.get('origin') && h.get('sec-fetch-site') === 'same-origin') h.set('origin', 'https://woodlasercutshop.github.io');
   h.set('x-forwarded-for', ip); if (h.get('apikey') === SERVICE) h.delete('apikey');
   const parts = []; let n = 0; for await (const c of q) { n += c.length; if (n > MAX) { s.writeHead(413, { ...CORS, Connection: 'close' }); s.end('{"message":"The object exceeded the maximum allowed size"}'); return q.destroy(); } parts.push(c); }
   if (n) h.set('content-length', n);

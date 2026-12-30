@@ -13668,6 +13668,8 @@ async function serve(q, s) {
     return s.end('{"message":"Too many requests"}');
   }
   for (const [k, v] of Object.entries(q.headers)) if (!/^(host|connection|transfer-encoding|content-length|expect|upgrade|keep-alive|x-forwarded-for)$/.test(k)) h.set(k, Array.isArray(v) ? v.join(", ") : v);
+  // Страница на этом же адресе: браузер не пишет Origin в запрос GET. Функция штрихкодов ждёт адрес сайта.
+  if (!h.get('origin') && h.get('sec-fetch-site') === 'same-origin') h.set('origin', 'https://woodlasercutshop.github.io');
   h.set("x-forwarded-for", ip);
   if (h.get("apikey") === SERVICE) h.delete("apikey");
   const parts3 = [];
