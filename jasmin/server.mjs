@@ -13113,7 +13113,7 @@ var gz = promisify(zlib.gzip);
 var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 var JWT;
 var LIVE = false;
-var IS = { rise: false, wood: false, jasmin: true, bot: false };
+var IS = { rise: false, wood: false, jasmin: true, bot: false, zharnama: false };
 var CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, apikey, content-type, prefer, accept, range, x-client-info", "Access-Control-Allow-Methods": "GET, HEAD, POST, PATCH, PUT, DELETE, OPTIONS", "Access-Control-Max-Age": "86400" };
 var raw = (text3, status = 200, h = {}) => new Response(text3, { status, headers: { ...CORS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...h } });
 var reply = (x, status = 200) => raw(JSON.stringify(x), status);
@@ -13393,7 +13393,7 @@ async function auth(req, url, w, ip) {
   }
   throw new Bad(404, "Not found");
 }
-var BUCKETS = { rise: { media: { open: true, max: 6 << 20 }, private: { max: 6 << 20 } }, woodlasercut: { "wlc-media": { open: true, max: 6 << 20 }, "wlc-private": { max: 6 << 20 } }, jasmin: { photos: { open: true, max: 5 << 20 } } }["jasmin"] || {};
+var BUCKETS = { rise: { media: { open: true, max: 6 << 20 }, private: { max: 6 << 20 } }, woodlasercut: { "wlc-media": { open: true, max: 6 << 20 }, "wlc-private": { max: 6 << 20 } }, jasmin: { photos: { open: true, max: 5 << 20 } }, zharnama: { ads: { open: true, max: 400 << 10 } } }["jasmin"] || {};
 var file = (b, n) => {
   if (!Object.hasOwn(BUCKETS, b) || !/^(?:[A-Za-z0-9_-]+\/){0,3}[A-Za-z0-9_-]+\.[a-z0-9]{2,5}$/.test(n)) throw new Bad(400, "Invalid key", "InvalidKey");
   return path.join(FILES, b, n);
@@ -13427,7 +13427,7 @@ async function put(f2, d2) {
     await fs3.promises.unlink(tmp);
   }
 }
-async function storage(req, url, w) {
+async function storage(req, url, w, ip) {
   const p2 = decodeURIComponent(url.pathname.slice(12));
   let m;
   if ((m = /^object\/public\/([\w-]+)\/(.+)$/.exec(p2)) && (req.method === "GET" || req.method === "HEAD")) {
@@ -13447,8 +13447,9 @@ async function storage(req, url, w) {
     return reply({ signedURL: `/object/sign/${m[1]}/${m[2]}?token=${t}.${mark(t)}` });
   }
   if ((m = /^object\/([\w-]+)\/(.+)$/.exec(p2)) && req.method === "POST") {
-    if (w !== ROOT && !(w.role === "authenticated" && m[1] === "photos")) throw new Bad(403, "new row violates row-level security policy", "AccessDenied");
-    if (w !== ROOT && busy("up:" + w.sub, 300, 36e5)) throw new Bad(429, "Too many files");
+    const guest = IS.zharnama && m[1] === "ads" && /^[0-9a-f-]{36}\.(webp|jpg)$/.test(m[2]);
+    if (w !== ROOT && !guest && !(w.role === "authenticated" && m[1] === "photos")) throw new Bad(403, "new row violates row-level security policy", "AccessDenied");
+    if (w !== ROOT && busy("up:" + (w.sub || ip), guest ? 60 : 300, 36e5)) throw new Bad(429, "Too many files");
     const f2 = file(m[1], m[2]), d2 = Buffer.from(await req.arrayBuffer());
     if (d2.length > BUCKETS[m[1]].max) throw new Bad(413, "The object exceeded the maximum allowed size", "EntityTooLarge");
     if (!kind(d2)) throw new Bad(415, "mime type is not supported", "InvalidMimeType");
@@ -13631,7 +13632,7 @@ async function route(req, ip) {
     w = p2.startsWith("/auth/v1/token") || p2 === "/auth/v1/signup" || p2.startsWith("/storage/v1/object/public/") ? ANON : who(req.headers);
     if (p2.startsWith("/rest/v1/")) return await rest(req, url, w);
     if (IS.jasmin && p2.startsWith("/auth/v1/")) return await auth(req, url, w, ip);
-    if (p2.startsWith("/storage/v1/")) return await storage(req, url, w);
+    if (p2.startsWith("/storage/v1/")) return await storage(req, url, w, ip);
     throw new Bad(404, "Not found");
   } catch (e) {
     return e instanceof SyntaxError || e instanceof URIError ? reply({ message: "Invalid request" }, 400) : fail(e, w);

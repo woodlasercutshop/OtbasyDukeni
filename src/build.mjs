@@ -5,6 +5,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.dirname(H
 export const APPS = {
   jasmin: { fn: ['jasmin-push', 'jasmin-barcode'], db: ['base', 'jasmin', 'watch-jasmin'] },
   bot: { fn: ['site-bot'], db: ['base', 'bot'] },
+  zharnama: { fn: [], db: ['base', 'zharnama'] },
 };
 const fn = app => ({ name: 'fn', setup(b) {
   b.onResolve({ filter: /^app:/ }, a => ({ path: a.path, namespace: 'app' }));

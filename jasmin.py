@@ -21,7 +21,7 @@ import builtins, datetime, getpass, hashlib, io, json, os, pwd, re, secrets, shu
 
 GH = 'https://codeload.github.com/woodlasercutshop/%s/tar.gz/refs/heads/%s'
 # Проекты Supabase, из которых идут данные: номер проекта, область, название.
-FROM = {'shop': ('diolhyjjjkvzlnxosvpb', 'eu-central-1', 'Server Shop')}
+FROM = {'shop': ('diolhyjjjkvzlnxosvpb', 'eu-central-1', 'Jasmine (раньше Server Shop)'), 'zharnama': ('jihfextktdulgfgunzbz', 'eu-central-1', 'ShielyZharnama')}
 HOST = 'https://%s.supabase.co'
 TLS = 'verify-ca'                       # программа соединяется с базой только при верном сертификате Supabase
 CA = '''-----BEGIN CERTIFICATE-----
@@ -56,11 +56,16 @@ APPS = {
     'jasmin': {'title': '«Жасмин»', 'cmd': 'jasmin', 'home': ('OtbasyDukeni', 'home-server'), 'path': '/Jasmin', 'repo': 'OtbasyDukeni', 'sub': 'public/', 'guard': 'protect.js',
         'config': "window.OD_CONFIG = { SUPABASE_URL: '@URL@', SUPABASE_ANON_KEY: 'home' };", 'src': 'shop', 'schemas': ('public',), 'public': None, 'sig': '26206875710381159ab4e0027f40af93',
         'tables': ['auth.users', 'auth.tokens'] + ['public.' + t for t in ('profiles', 'reg_requests', 'products', 'promos', 'reviews', 'client_ads', 'orders', 'debtors', 'settings', 'sales_archive', 'client_book', 'push_config', 'push_subs')],
-        'push': 'public.push_subs', 'buckets': ('photos',), 'count': 'public', 'site': 'jasmin', 'probe': ('/rest/v1/products?select=id&limit=1', None)},
+        'push': 'public.push_subs', 'buckets': ('photos',), 'count': (('Товаров', 'public.products'), ('Заказов', 'public.orders')), 'probe': ('/rest/v1/products?select=id&limit=1', None, b'[')},
     'bot': {'title': 'Бот контроля сайтов', 'cmd': 'sitebot', 'home': ('ScannerProduct', 'home-server'), 'path': '/bot', 'repo': None, 'src': 'shop', 'schemas': ('bot',), 'public': ('botsvc',), 'sig': 'ddad11625b191e8e72e9174d6ded0f4b',
-        'tables': ['bot.' + t for t in ('settings', 'sites', 'staff', 'people', 'channels', 'problems', 'queue', 'hits')], 'push': None, 'buckets': (), 'count': None, 'site': None, 'probe': None},
+        'tables': ['bot.' + t for t in ('settings', 'sites', 'staff', 'people', 'channels', 'problems', 'queue', 'hits')], 'push': None, 'buckets': (), 'count': (), 'probe': None},
 }
 ONE = 'jasmin'                          # эта программа управляет только этим приложением
+APPS['zharnama'] = {'title': 'ShielyZharnama', 'cmd': 'zharnama', 'home': ('ShielyZharnama', 'home-server'), 'path': '/ShielyZharnama', 'repo': 'ShielyZharnama', 'sub': '', 'guard': 'protect.js', 'config': None, 'sw': False,
+    'patch': (('index.html', rb"const SB='https://[a-z]{20}\.supabase\.co',KEY='[\w.-]+';", "const SB=location.origin+'/ShielyZharnama',KEY='home';"),),
+    'src': 'zharnama', 'schemas': ('public', 'app'), 'public': None, 'sig': 'a0106692c1ed02a1f53250f402573ddd',
+    'tables': ['public.' + t for t in ('users', 'staff', 'sessions', 'act_requests', 'audit_log', 'attempts', 'ads', 'payments', 'subs', 'chat_threads', 'chat_msgs', 'cfg')],
+    'push': None, 'buckets': ('ads',), 'count': (('Объявлений', 'public.ads'), ('Оплат', 'public.payments')), 'probe': ('/rest/v1/rpc/get_public', b'{}', b'"ads"')}
 OK_PATH = re.compile(r'^(?!(?:demo|tools|supabase|\.github)/)(?:[\w-]+/)*[\w-][\w.-]*\.(?:html|js|css|json|webmanifest|woff2|png|jpe?g|webp|svg|ico|txt)$')
 MAX_FILE, MAX_ALL = 12 << 20, 200 << 20
 
@@ -323,16 +328,21 @@ def fetch():
             else:
                 sub, guard, mark = A['sub'], A['guard'], re.compile(rb'u\.origin\s*!==\s*location\.origin')
                 files = {n[len(sub):]: b for n, b in files.items() if n.startswith(sub) and OK_PATH.match(n[len(sub):])}
-                miss = [n for n in ('index.html', 'config.js', 'sw.js', guard) if not files.get(n)]
+                miss = [n for n in ('index.html', 'sw.js', guard, *(['config.js'] if A['config'] else [])) if not files.get(n)]
                 if miss:
                     raise ValueError('нет файлов: ' + ', '.join(miss))
                 if not re.search(rb'<script src="' + guard.encode() + rb'(\?[^"]*)?">', files['index.html']):
                     raise ValueError('нет защиты от копирования')
-                if len(mark.findall(files['sw.js'])) != 1 or files['index.html'].count(b'<head>') != 1:
+                if (A.get('sw', True) and len(mark.findall(files['sw.js'])) != 1) or files['index.html'].count(b'<head>') != 1:
                     raise ValueError('другой вид файлов страницы')
                 # База стоит на том же адресе, что и страницы. Память приложения не должна хранить ответы базы.
                 files['sw.js'] = mark.sub(lambda m: b'(' + m.group() + rb' || /\/((rest|auth|storage|functions)\/v1|kaspi)\//.test(u.pathname))', files['sw.js'])
-                files['config.js'] = ('// Домашний сервер. Supabase здесь не используется.\n' + A['config'].replace("'@URL@'", f"location.origin + '{A['path']}'") + '\n').encode()
+                if A['config']:
+                    files['config.js'] = ('// Домашний сервер. Supabase здесь не используется.\n' + A['config'].replace("'@URL@'", f"location.origin + '{A['path']}'") + '\n').encode()
+                for n, what, to in A.get('patch', ()):
+                    files[n], k = re.subn(what, lambda m: to.encode(), files[n])
+                    if k != 1:
+                        raise ValueError('другой вид адреса базы на странице')
                 files['index.html'] = files['index.html'].replace(b'<head>', f"<head><script>if(location.pathname==='{A['path']}')location.replace('{A['path']}/'+location.search+location.hash)</script>".encode())
             stage(name, files, tag)
         except (OSError, ValueError, tarfile.TarError) as e:
@@ -379,7 +389,7 @@ def apply():
         point(cur, ver)
         run('systemctl', 'restart', UNIT + '.service')
         if not healthy():
-            raise RuntimeError('Сервер магазина не отвечает.\n' + run('journalctl', '-u', UNIT + '.service', '-n', '8', '-o', 'cat', '--no-pager', check=False))
+            raise RuntimeError('Сервер приложения не отвечает.\n' + run('journalctl', '-u', UNIT + '.service', '-n', '8', '-o', 'cat', '--no-pager', check=False))
     except (RuntimeError, SystemExit) as e:
         if old:
             point(cur, old)
@@ -407,13 +417,13 @@ def http(path, method='GET', body=b'', head=''):
 
 
 def probe_ok(b):
-    return b'"products"' in b if A['probe'][1] else b'[' in b
+    return A['probe'][2] in b
 
 
 def healthy(wait=60):
     end = time.time() + wait
     while time.time() < end:
-        if b'"ok":true' in http('/health') and (not A['probe'] or probe_ok(http(A['probe'][0], 'POST' if A['probe'][1] else 'GET', A['probe'][1] or b''))):
+        if b'"ok":true' in http('/health') and (not A['probe'] or probe_ok(b := http(A['probe'][0], 'POST' if A['probe'][1] else 'GET', A['probe'][1] or b'')) or b'\r\nnull' in b):
             return True
         if run('systemctl', 'show', UNIT + '.service', '-p', 'NRestarts', '--value', check=False).strip() not in ('', '0', '1'):
             return False
@@ -430,7 +440,7 @@ def pg_port():
 
 def unit_text():
     f = f'/etc/systemd/system/{UNIT}.service'
-    return open(f).read() if os.path.exists(f) else stop(f'{A["title"]}: магазин не стоит. Введите: sudo {CMD} install')
+    return open(f).read() if os.path.exists(f) else stop(f'{A["title"]}: приложение не стоит. Введите: sudo {CMD} install')
 
 
 def unit_port():
@@ -569,12 +579,12 @@ def ask_data():
 
 def sync(live=False):
     if kv('mode') == 'live':
-        stop(f'{A["title"]}: магазин уже работает на этом ноутбуке. Повторный перенос сотрёт новые заказы. Данные не изменены.')
+        stop(f'{A["title"]} уже работает на этом ноутбуке. Повторный перенос сотрёт новые заказы. Данные не изменены.')
     url, old, ORDER = base_url(), HOST % FROM[A['src']][0], A['tables']
     text = ask_data().decode()
     data = json.loads(text.replace(old, url).replace(old.replace('/', r'\/'), url) if A['repo'] else text)   # адреса фото ведут на свой сервер
     if data.get('sig') != A['sig']:
-        stop('Магазин в Supabase изменился после подготовки переноса. Данные не записаны. Сообщите об этом Claude.')
+        stop('База в Supabase изменилась после подготовки переноса. Данные не записаны. Сообщите об этом Claude.')
     T = data['tables']
     if set(T) != set(ORDER):
         stop('Supabase прислала не все таблицы. Данные не записаны. Сообщите об этом Claude.')
@@ -639,9 +649,9 @@ def sync(live=False):
         stop('Число строк не совпало: ' + ', '.join(diff) + '. Сообщите об этом Claude.')
     run('systemctl', 'restart', UNIT + '.service')
     if not healthy():
-        stop(f'Сервер магазина не отвечает. Введите: sudo journalctl -u {UNIT} -n 20 --no-pager')
+        stop(f'Сервер приложения не отвечает. Введите: sudo journalctl -u {UNIT} -n 20 --no-pager')
     if A['count']:
-        print(f'    Перенесено. Товаров: {have[A["count"] + ".products"]}. Заказов: {have[A["count"] + ".orders"]}. Все строки совпали с Supabase.')
+        print('    Перенесено. ' + ' '.join(f'{n}: {have[t]}.' for n, t in A['count']) + ' Все строки совпали с Supabase.')
     else:
         print('    Перенесено. Все строки совпали с Supabase.')
 
@@ -810,7 +820,7 @@ def answer(url):
             return b'"ok":true' in get(url + '/health', tries=1) or 'бот не отвечает'
         if b'protect.js' not in get(url + '/', tries=1):
             return 'открывается не та страница'
-        return probe_ok(get(url + A['probe'][0], A['probe'][1], 1)) or 'база магазина не отвечает'
+        return probe_ok(get(url + A['probe'][0], A['probe'][1], 1)) or 'база не отвечает'
     except Exception as e:
         return str(e)
 
@@ -870,15 +880,15 @@ def install():
         write('/etc/systemd/system/' + name, text)
     run('systemctl', 'daemon-reload')
     run('systemctl', 'enable', UNIT + '.service')
-    print('3/6 Загружаю магазин с GitHub', flush=True)
+    print('3/6 Загружаю приложение с GitHub', flush=True)
     if os.path.exists(LIB + '/srv/current'):
         run('systemctl', 'restart', UNIT + '.service')
     update()
     if not healthy():
-        stop(f'Сервер магазина не отвечает. Введите: sudo journalctl -u {UNIT} -n 20 --no-pager')
+        stop(f'Сервер приложения не отвечает. Введите: sudo journalctl -u {UNIT} -n 20 --no-pager')
     print('4/6 Переношу данные')
     if kv('mode') == 'live':
-        print('    Магазин уже работает здесь. Данные не меняю.')
+        print('    Приложение уже работает здесь. Данные не меняю.')
     else:
         sync()
     run('systemctl', 'enable', '--now', UNIT + '-update.timer', UNIT + '-copy.timer', UNIT + '-keep.timer')
@@ -900,7 +910,7 @@ def live():
         print('1/3 Переношу последние данные')
         sync(live=True)
         backup('перед переключением')
-    print('2/3 Открываю магазин для всех')
+    print('2/3 Открываю адрес для всех')
     if not (ours() and handlers()[1]):
         serve(True)
     print('3/3 Проверяю адрес', flush=True)
@@ -938,12 +948,11 @@ def status():
         return
     url, mode = base_url(), kv('mode')
     on = run('systemctl', 'is-active', UNIT + '.service', check=False).strip() == 'active'
-    res = f'магазин остановлен. Команда: sudo {CMD} start' if not on else answer(url) if ours() else 'адрес не открыт'
+    res = f'остановлено. Команда: sudo {CMD} start' if not on else answer(url) if ours() else 'адрес не открыт'
     print(f'{A["title"]}: ' + ('ГОТОВО' if res is True else 'НЕ ОТВЕЧАЕТ: ' + str(res)))
     print(f'  Адрес:  {url}/' if A['repo'] else '  Адрес:  не нужен, бот пишет в Telegram')
     print('  Режим:  ' + {'live': 'рабочий, ОТКРЫТ ДЛЯ ВСЕХ' if handlers()[1] else 'рабочий, закрыт для других', 'check': 'проверка, виден только в вашей сети Tailscale'}.get(mode, 'данных ещё нет'))
-    n = psql(f'select (select count(*) from {A["count"]}.products), (select count(*) from {A["count"]}.orders);').split('|') if A['count'] else None
-    print(f'  База:   {USER}, только для этого магазина.' + (f' Товаров: {n[0]}. Заказов: {n[1]}.' if n else ''))
+    print(f'  База:   {USER}, только для этого приложения.' + ''.join(f' {n}: {psql(f"select count(*) from {t};")}.' for n, t in A['count']))
     last = (copies() or [''])[0]
     print('  Копия:  каждый день' + (', последняя ' + re.sub(r'^(\d+)-(\d+)-(\d+)_(\d+)-(\d+)-\d+$', r'\3.\2.\1 \4:\5', last) if last else ''))
 
@@ -971,7 +980,7 @@ def remove():
         shutil.rmtree(p, ignore_errors=True)
     if os.path.islink(STAGE):
         os.unlink(STAGE)
-    print(f'{A["title"]}: магазин убран. Другие магазины и сайты не изменены.')
+    print(f'{A["title"]}: приложение убрано. Другие приложения и сайты не изменены.')
     print(f'Данные остались: база {USER}, фото в {DATA}, копии в {COPIES}.')
 
 

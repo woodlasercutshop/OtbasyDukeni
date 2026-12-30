@@ -13,7 +13,7 @@ const SERVICE = 'home-' + crypto.randomBytes(32).toString('hex');
 const log = (...a) => console.log(...a), br = promisify(zlib.brotliCompress), gz = promisify(zlib.gzip), sleep = ms => new Promise(r => setTimeout(r, ms));
 let JWT, LIVE = false;
 // Особенности магазинов. Имя APP задаёт сборка.
-const IS = { rise: APP === 'rise', wood: APP === 'woodlasercut', jasmin: APP === 'jasmin', bot: APP === 'bot' };
+const IS = { rise: APP === 'rise', wood: APP === 'woodlasercut', jasmin: APP === 'jasmin', bot: APP === 'bot', zharnama: APP === 'zharnama' };
 
 // ---------- Ответы ----------
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, prefer, accept, range, x-client-info', 'Access-Control-Allow-Methods': 'GET, HEAD, POST, PATCH, PUT, DELETE, OPTIONS', 'Access-Control-Max-Age': '86400' };
@@ -165,7 +165,7 @@ async function auth(req, url, w, ip) {
 }
 
 // ---------- /storage/v1: фото ----------
-const BUCKETS = { rise: { media: { open: true, max: 6 << 20 }, private: { max: 6 << 20 } }, woodlasercut: { 'wlc-media': { open: true, max: 6 << 20 }, 'wlc-private': { max: 6 << 20 } }, jasmin: { photos: { open: true, max: 5 << 20 } } }[APP] || {};
+const BUCKETS = { rise: { media: { open: true, max: 6 << 20 }, private: { max: 6 << 20 } }, woodlasercut: { 'wlc-media': { open: true, max: 6 << 20 }, 'wlc-private': { max: 6 << 20 } }, jasmin: { photos: { open: true, max: 5 << 20 } }, zharnama: { ads: { open: true, max: 400 << 10 } } }[APP] || {};
 const file = (b, n) => { if (!Object.hasOwn(BUCKETS, b) || !/^(?:[A-Za-z0-9_-]+\/){0,3}[A-Za-z0-9_-]+\.[a-z0-9]{2,5}$/.test(n)) throw new Bad(400, 'Invalid key', 'InvalidKey'); return path.join(FILES, b, n); };
 // Вид файла определяют первые байты, а не имя. Другие файлы сервер не принимает.
 const kind = b => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff ? 'image/jpeg' : b.subarray(0, 8).toString('hex') === '89504e470d0a1a0a' ? 'image/png' : b.subarray(0, 4).toString() === 'RIFF' && b.subarray(8, 12).toString() === 'WEBP' ? 'image/webp' : '';
@@ -178,7 +178,7 @@ async function put(f, d) {
   try { await h.writeFile(d); await h.sync(); } finally { await h.close(); }
   try { await fs.promises.link(tmp, f); } catch (e) { if (e.code === 'EEXIST') throw new Bad(409, 'The resource already exists', 'Duplicate'); throw e; } finally { await fs.promises.unlink(tmp); }
 }
-async function storage(req, url, w) {
+async function storage(req, url, w, ip) {
   const p = decodeURIComponent(url.pathname.slice(12)); let m;
   if ((m = /^object\/public\/([\w-]+)\/(.+)$/.exec(p)) && (req.method === 'GET' || req.method === 'HEAD')) { if (!BUCKETS[m[1]]?.open) throw new Bad(404, 'Bucket not found'); return give(m[1], m[2], 'public, max-age=31536000, immutable'); }
   if ((m = /^object\/sign\/([\w-]+)\/(.+)$/.exec(p))) {
@@ -187,8 +187,10 @@ async function storage(req, url, w) {
     if (req.method !== 'POST' || w !== ROOT) throw new Bad(403, 'Access denied'); const t = Date.now() + 1000 * Math.min(3600, +JSON.parse(await req.text() || '{}').expiresIn || 600); return reply({ signedURL: `/object/sign/${m[1]}/${m[2]}?token=${t}.${mark(t)}` });
   }
   if ((m = /^object\/([\w-]+)\/(.+)$/.exec(p)) && req.method === 'POST') {
-    if (w !== ROOT && !(w.role === 'authenticated' && m[1] === 'photos')) throw new Bad(403, 'new row violates row-level security policy', 'AccessDenied');
-    if (w !== ROOT && busy('up:' + w.sub, 300, 3600000)) throw new Bad(429, 'Too many files');
+    // ShielyZharnama: фото объявления загружает страница без ключа входа, как в Supabase. Имя случайное, размер ограничен.
+    const guest = IS.zharnama && m[1] === 'ads' && /^[0-9a-f-]{36}\.(webp|jpg)$/.test(m[2]);
+    if (w !== ROOT && !guest && !(w.role === 'authenticated' && m[1] === 'photos')) throw new Bad(403, 'new row violates row-level security policy', 'AccessDenied');
+    if (w !== ROOT && busy('up:' + (w.sub || ip), guest ? 60 : 300, 3600000)) throw new Bad(429, 'Too many files');
     const f = file(m[1], m[2]), d = Buffer.from(await req.arrayBuffer()); if (d.length > BUCKETS[m[1]].max) throw new Bad(413, 'The object exceeded the maximum allowed size', 'EntityTooLarge');
     if (!kind(d)) throw new Bad(415, 'mime type is not supported', 'InvalidMimeType'); await put(f, d); return reply({ Key: `${m[1]}/${m[2]}`, Id: crypto.randomUUID() });
   }
@@ -285,7 +287,7 @@ async function route(req, ip) {
     w = p.startsWith('/auth/v1/token') || p === '/auth/v1/signup' || p.startsWith('/storage/v1/object/public/') ? ANON : who(req.headers);
     if (p.startsWith('/rest/v1/')) return await rest(req, url, w);
     if (IS.jasmin && p.startsWith('/auth/v1/')) return await auth(req, url, w, ip);
-    if (p.startsWith('/storage/v1/')) return await storage(req, url, w);
+    if (p.startsWith('/storage/v1/')) return await storage(req, url, w, ip);
     throw new Bad(404, 'Not found');
   } catch (e) { return e instanceof SyntaxError || e instanceof URIError ? reply({ message: 'Invalid request' }, 400) : fail(e, w); }
 }
